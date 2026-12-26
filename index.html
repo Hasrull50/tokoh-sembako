@@ -876,7 +876,11 @@ function renderDiskonScroll() {
     const nb = b.batch.jenisDiskon === 'persen' ? b.batch.diskon : b.batch.diskon/b.batch.harga*100;
     return nb - na;
   });
-  else if (sortBy === 'exp') list.sort((a, b) => (sisaHari(a.batch.exp) ?? 9999) - (sisaHari(b.batch.exp) ?? 9999));
+  else if (sortBy === 'exp') list.sort((a, b) => {
+    const expA = sisaHari(a.batch.exp);
+    const expB = sisaHari(b.batch.exp);
+    return (expA == null ? 9999 : expA) - (expB == null ? 9999 : expB);
+  });
   else list.sort((a, b) => a.barang.nama.localeCompare(b.barang.nama));
   const c = document.getElementById('diskonScroll');
   if (list.length === 0) { c.innerHTML = '<p style="color:#888; font-size:13px; padding:10px;">Belum ada barang diskon</p>'; return; }
@@ -1170,7 +1174,7 @@ function updateExpFromSelect() {
   const t = Number(document.getElementById('expTahun').value);
   const max = new Date(t, b+1, 0).getDate();
   const hFix = Math.min(h, max);
-  const iso = `${t}-${String(b+1).padStart(2,'0')}-${String(hFix).padStart(2,'0')}`;
+  const iso = `${t}-${('0' + (b+1)).slice(-2)}-${('0' + hFix).slice(-2)}`;
   document.getElementById('expBarang').value = iso;
   const s = sisaHari(iso);
   document.getElementById('expHint').innerHTML = `📅 ${hFix} ${NAMA_BULAN[b]} ${t} — ${s<0?'lewat '+Math.abs(s)+' hari':(s===0?'hari ini':'sisa '+s+' hari')}`;
@@ -1197,7 +1201,7 @@ function updateBatchExpFromSelect() {
   const t = Number(document.getElementById('batchExpTahun').value);
   const max = new Date(t, b+1, 0).getDate();
   const hFix = Math.min(h, max);
-  const iso = `${t}-${String(b+1).padStart(2,'0')}-${String(hFix).padStart(2,'0')}`;
+  const iso = `${t}-${('0' + (b+1)).slice(-2)}-${('0' + hFix).slice(-2)}`;
   document.getElementById('batchExp').value = iso;
   const s = sisaHari(iso);
   document.getElementById('batchExpHint').innerHTML = `📅 ${hFix} ${NAMA_BULAN[b]} ${t} — ${s<0?'lewat '+Math.abs(s)+' hari':(s===0?'hari ini':'sisa '+s+' hari')}`;
@@ -1518,10 +1522,10 @@ function renderKartuStok() {
       <td>${k.nama}</td>
       <td class="${jc}">${jl}</td>
       <td class="${jc}">${jt} pcs</td>
-      <td>${k.packSebelum ?? '-'}</td>
-      <td>${k.packSesudah ?? '-'}</td>
-      <td>${k.sisaSebelum ?? '-'}</td>
-      <td>${k.sisaSesudah ?? '-'}</td>
+      <td>${k.packSebelum == null ? '-' : k.packSebelum}</td>
+      <td>${k.packSesudah == null ? '-' : k.packSesudah}</td>
+      <td>${k.sisaSebelum == null ? '-' : k.sisaSebelum}</td>
+      <td>${k.sisaSesudah == null ? '-' : k.sisaSesudah}</td>
       <td style="font-size:11px; color:#666;">${k.keterangan || '-'}</td>
     </tr>`;
   }).join('');
@@ -1537,13 +1541,14 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 
 // ===== INISIALISASI =====
+const konfigurasiSiap = cekKonfigurasi();
 document.getElementById('tanggalHeader').textContent = new Date().toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
 isiPicker('expHari', 'expBulan', 'expTahun');
 isiPicker('batchExpHari', 'batchExpBulan', 'batchExpTahun');
 setExpCepat(0);
 setBatchExpCepat(30);
 
-if (cekKonfigurasi()) {
+if (konfigurasiSiap) {
   supabase.auth.onAuthStateChange((event, session) => {
     const setup = document.getElementById('setupScreen');
     const auth = document.getElementById('authScreen');
