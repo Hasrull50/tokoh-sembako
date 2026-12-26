@@ -166,257 +166,354 @@
   .batch-item .batch-detail { font-size:11px; color:#666; margin-top:2px; }
   .batch-item .batch-harga { font-weight:bold; color:var(--hijau); font-size:14px; text-align:right; }
   .batch-item .batch-harga small { display:block; color:#999; font-weight:normal; font-size:10px; text-decoration:line-through; }
-  #authBar { background:#fff; padding:10px 14px; border-radius:12px; margin-bottom:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; box-shadow:0 1px 6px rgba(0,0,0,.08); }
-  #authBar input { padding:8px 12px; border:1px solid #ccc; border-radius:8px; font-size:13px; }
-  #authBar button { padding:8px 14px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:13px; color:#fff; }
-  #authStatus { font-size:13px; font-weight:bold; }
   .status-badge { padding:4px 10px; border-radius:8px; font-size:12px; font-weight:bold; }
   .status-ok { background:#e8f5e9; color:#2e7d32; }
   .status-err { background:#ffebee; color:#c62828; }
   .status-warn { background:#fff8e1; color:#f57f17; }
+
+  /* ===== LAYAR AUTH ===== */
+  #authScreen { position:fixed; inset:0; background:linear-gradient(135deg,#2e7d32,#66bb6a); display:flex; align-items:center; justify-content:center; padding:20px; z-index:10000; overflow-y:auto; }
+  #authScreen.hidden { display:none; }
+  .auth-card { background:#fff; border-radius:16px; max-width:420px; width:100%; padding:28px; box-shadow:0 10px 40px rgba(0,0,0,.3); }
+  .auth-card h2 { font-size:22px; color:#2e7d32; margin-bottom:4px; text-align:center; }
+  .auth-card .subtitle { font-size:13px; color:#666; text-align:center; margin-bottom:20px; }
+  .auth-tabs { display:flex; gap:8px; margin-bottom:16px; }
+  .auth-tab { flex:1; padding:10px; border:2px solid #ddd; background:#fff; border-radius:10px; cursor:pointer; font-weight:bold; font-size:14px; transition:.15s; }
+  .auth-tab.active { border-color:#2e7d32; background:#e8f5e9; color:#2e7d32; }
+  .auth-form { display:block; }
+  .auth-form.hidden { display:none; }
+  .auth-form label { display:block; font-size:13px; color:#555; margin-bottom:6px; font-weight:bold; }
+  .auth-form input { width:100%; padding:12px; border:2px solid #ccc; border-radius:10px; font-size:15px; margin-bottom:12px; }
+  .auth-form input:focus { outline:none; border-color:#2e7d32; }
+  .auth-btn { width:100%; padding:14px; border:none; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer; color:#fff; background:#2e7d32; transition:.15s; }
+  .auth-btn:hover { background:#1b5e20; }
+  .auth-btn:disabled { background:#aaa; cursor:not-allowed; }
+  .auth-btn.secondary { background:#1565c0; }
+  .auth-btn.secondary:hover { background:#0d47a1; }
+  .auth-msg { margin-top:12px; padding:10px; border-radius:8px; font-size:13px; text-align:center; display:none; }
+  .auth-msg.show { display:block; }
+  .auth-msg.error { background:#ffebee; color:#c62828; border:1px solid #ef9a9a; }
+  .auth-msg.success { background:#e8f5e9; color:#2e7d32; border:1px solid #a5d6a7; }
+  .auth-info { margin-top:14px; padding:10px; background:#f5f5f5; border-radius:8px; font-size:12px; color:#666; line-height:1.6; }
+
+  /* ===== LAYAR SETUP SUPABASE ===== */
+  #setupScreen { position:fixed; inset:0; background:linear-gradient(135deg,#c62828,#e57373); display:flex; align-items:center; justify-content:center; padding:20px; z-index:10001; overflow-y:auto; }
+  #setupScreen.hidden { display:none; }
+  .setup-card { background:#fff; border-radius:16px; max-width:520px; width:100%; padding:28px; box-shadow:0 10px 40px rgba(0,0,0,.3); }
+  .setup-card h2 { font-size:20px; color:#c62828; margin-bottom:12px; }
+  .setup-card p { font-size:14px; color:#444; line-height:1.6; margin-bottom:12px; }
+  .setup-card code { background:#f5f5f5; padding:2px 6px; border-radius:4px; font-size:12px; color:#c62828; font-weight:bold; }
+  .setup-card ol { padding-left:20px; font-size:13px; color:#444; line-height:1.8; }
+  .setup-card ol li { margin-bottom:4px; }
+
+  /* ===== APP HIDDEN SAMPAI LOGIN ===== */
+  #mainApp { display:none; }
+  #mainApp.show { display:block; }
+  #topBar { background:#fff; padding:8px 14px; border-radius:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; box-shadow:0 1px 6px rgba(0,0,0,.08); font-size:13px; }
+  #topBar .user-info { font-weight:bold; color:#2e7d32; }
+  #topBar .logout-btn { padding:6px 14px; border:none; border-radius:6px; background:#c62828; color:#fff; font-weight:bold; cursor:pointer; font-size:12px; }
+  #topBar .status-badge { padding:4px 10px; border-radius:8px; font-size:12px; font-weight:bold; }
 </style>
 </head>
 <body>
-<div class="app">
-  <div id="authBar">
-    <span id="authStatus">Belum login</span>
-    <input type="email" id="authEmail" placeholder="Email">
-    <input type="password" id="authPass" placeholder="Password">
-    <button style="background:#1565c0;" onclick="authSignUp()">Daftar</button>
-    <button style="background:#2e7d32;" onclick="authSignIn()">Masuk</button>
-    <button style="background:#c62828;" onclick="authSignOut()">Keluar</button>
-    <span id="connStatus" class="status-badge" style="margin-left:auto;">🔌 Cek koneksi...</span>
-  </div>
 
-  <header>
-    <div>
-      <h1>🏪 Kasir Toko Sembako</h1>
-      <div class="info" id="tanggalHeader"></div>
+<!-- LAYAR SETUP SUPABASE (jika kredensial belum diganti) -->
+<div id="setupScreen">
+  <div class="setup-card">
+    <h2>⚠️ Konfigurasi Supabase Belum Diisi</h2>
+    <p>Aplikasi tidak bisa jalan sebelum <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> diisi di dalam file HTML.</p>
+    <p><b>Cara memperbaiki:</b></p>
+    <ol>
+      <li>Buka file <code>index.html</code> di editor</li>
+      <li>Cari 2 baris ini di bagian <code>&lt;script&gt;</code>:
+        <br><code>const SUPABASE_URL = 'https://PROJECT_ANDA.supabase.co';</code>
+        <br><code>const SUPABASE_ANON_KEY = 'ANON_KEY_ANDA';</code>
+      </li>
+      <li>Ganti dengan <b>Project URL</b> dan <b>anon public key</b> dari dashboard Supabase (Settings → API)</li>
+      <li>Simpan file, upload ke GitHub, refresh halaman</li>
+    </ol>
+    <p style="margin-top:12px; font-size:12px; color:#888;">Jika sudah diganti tapi layar ini tetap muncul, buka Console (F12) untuk melihat error.</p>
+  </div>
+</div>
+
+<!-- LAYAR AUTH (wajib login sebelum masuk aplikasi) -->
+<div id="authScreen" class="hidden">
+  <div class="auth-card">
+    <h2>🏪 Kasir Toko Sembako</h2>
+    <p class="subtitle">Silakan daftar atau masuk untuk melanjutkan</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Masuk</button>
+      <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Buat Akun</button>
     </div>
-    <div class="info" id="dbStatus">💾 Menyiapkan...</div>
-  </header>
 
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('kasir', this)">🧾 Kasir</div>
-    <div class="tab" onclick="switchTab('barang', this)">📦 Barang</div>
-    <div class="tab" onclick="switchTab('laporan', this)">📊 Dasbor</div>
-    <div class="tab" onclick="switchTab('kartustok', this)">📒 Catatan Aktivitas</div>
+    <!-- FORM MASUK -->
+    <div class="auth-form" id="formLogin">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="nama@email.com" autocomplete="email">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Minimal 6 karakter" autocomplete="current-password">
+      <button class="auth-btn" id="btnLogin" onclick="doLogin()">🔓 Masuk</button>
+    </div>
+
+    <!-- FORM DAFTAR -->
+    <div class="auth-form hidden" id="formSignup">
+      <label>Email</label>
+      <input type="email" id="signupEmail" placeholder="nama@email.com" autocomplete="email">
+      <label>Password</label>
+      <input type="password" id="signupPass" placeholder="Minimal 6 karakter" autocomplete="new-password">
+      <label>Konfirmasi Password</label>
+      <input type="password" id="signupPass2" placeholder="Ulangi password" autocomplete="new-password">
+      <button class="auth-btn secondary" id="btnSignup" onclick="doSignup()">📝 Buat Akun</button>
+    </div>
+
+    <div class="auth-msg" id="authMsg"></div>
+
+    <div class="auth-info">
+      💡 <b>Info:</b> Data Anda hanya tersimpan di akun ini. Setiap akun punya data terpisah (barang, transaksi, stok).
+    </div>
   </div>
+</div>
 
-  <!-- KASIR -->
-  <div id="panel-kasir" class="panel active">
-    <div class="diskon-scroll-wrap">
-      <div class="diskon-scroll-header">
-        <h3>🏷️ Barang Sedang Diskon</h3>
-        <select id="sortDiskon" onchange="renderDiskonScroll()">
-          <option value="diskon">Urut: Besaran Diskon</option>
-          <option value="exp">Urut: Tanggal Kedaluwarsa</option>
-          <option value="nama">Urut: Nama Barang</option>
-        </select>
+<!-- APLIKASI UTAMA (tampil hanya setelah login) -->
+<div id="mainApp">
+  <div class="app">
+    <div id="topBar">
+      <span>👤 <span class="user-info" id="userEmail">-</span></span>
+      <span id="connStatus" class="status-badge status-warn">🔌 Cek koneksi...</span>
+      <button class="logout-btn" onclick="doLogout()">🚪 Keluar</button>
+    </div>
+
+    <header>
+      <div>
+        <h1>🏪 Kasir Toko Sembako</h1>
+        <div class="info" id="tanggalHeader"></div>
       </div>
-      <div class="diskon-scroll" id="diskonScroll"></div>
+      <div class="info" id="dbStatus">💾 Menyiapkan...</div>
+    </header>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('kasir', this)">🧾 Kasir</div>
+      <div class="tab" onclick="switchTab('barang', this)">📦 Barang</div>
+      <div class="tab" onclick="switchTab('laporan', this)">📊 Dasbor</div>
+      <div class="tab" onclick="switchTab('kartustok', this)">📒 Catatan Aktivitas</div>
     </div>
-    <div class="kasir-grid">
-      <div class="card">
-        <div class="search-row">
-          <input type="text" class="search" id="searchProduk" placeholder="🔍 Cari barang..." oninput="renderProduk()">
-          <select class="filter-kategori" id="filterKategori" onchange="renderProduk()">
-            <option value="">📋 Semua Kategori</option>
-            <option value="Sembako">🍚 Sembako</option>
-            <option value="Minuman">🥤 Minuman</option>
-            <option value="Makanan">🍜 Makanan</option>
-            <option value="Mandi">🧼 Mandi</option>
-            <option value="Cuci">🧺 Cuci</option>
-            <option value="Bumbu">🧂 Bumbu Dapur</option>
-            <option value="Lainnya">📦 Lainnya</option>
+
+    <!-- KASIR -->
+    <div id="panel-kasir" class="panel active">
+      <div class="diskon-scroll-wrap">
+        <div class="diskon-scroll-header">
+          <h3>🏷️ Barang Sedang Diskon</h3>
+          <select id="sortDiskon" onchange="renderDiskonScroll()">
+            <option value="diskon">Urut: Besaran Diskon</option>
+            <option value="exp">Urut: Tanggal Kedaluwarsa</option>
+            <option value="nama">Urut: Nama Barang</option>
           </select>
         </div>
-        <div class="produk-list" id="produkList"></div>
+        <div class="diskon-scroll" id="diskonScroll"></div>
       </div>
-      <div class="card keranjang">
-        <h3 style="margin-bottom:8px;">🛒 Keranjang Belanja</h3>
-        <div class="keranjang-list" id="keranjangList"></div>
-        <div class="total-box">
-          <div class="total-row"><span>Subtotal</span><span id="subtotalHarga">Rp 0</span></div>
-          <div class="diskon-row">
-            <select id="jenisDiskon" onchange="renderKeranjang()">
-              <option value="rp">Diskon Rp</option>
-              <option value="persen">Diskon %</option>
+      <div class="kasir-grid">
+        <div class="card">
+          <div class="search-row">
+            <input type="text" class="search" id="searchProduk" placeholder="🔍 Cari barang..." oninput="renderProduk()">
+            <select class="filter-kategori" id="filterKategori" onchange="renderProduk()">
+              <option value="">📋 Semua Kategori</option>
+              <option value="Sembako">🍚 Sembako</option>
+              <option value="Minuman">🥤 Minuman</option>
+              <option value="Makanan">🍜 Makanan</option>
+              <option value="Mandi">🧼 Mandi</option>
+              <option value="Cuci">🧺 Cuci</option>
+              <option value="Bumbu">🧂 Bumbu Dapur</option>
+              <option value="Lainnya">📦 Lainnya</option>
             </select>
-            <input type="text" id="inputDiskon" placeholder="0" value="0" oninput="formatRibuanInput(this); renderKeranjang()">
           </div>
-          <div class="total-row" style="color:#c62828;"><span>Potongan</span><span id="potonganHarga">- Rp 0</span></div>
-          <div class="total-row big"><span>Total Bayar</span><span id="totalHarga">Rp 0</span></div>
-          <input type="text" class="bayar-input" id="inputBayar" placeholder="Uang dibayar..." oninput="formatRibuanInput(this); hitungKembalian()">
-          <div class="info-bayar" id="infoBayar">Masukkan uang bayar ≥ total belanja.</div>
-          <div class="kembalian" id="kembalian">Kembalian: Rp 0</div>
-          <button class="btn btn-primary" style="width:100%;" id="btnBayar" onclick="prosesBayar()">💵 BAYAR &amp; CETAK STRUK</button>
-          <button class="btn btn-secondary" style="width:100%; margin-top:6px;" onclick="kosongkanKeranjang()">Kosongkan</button>
+          <div class="produk-list" id="produkList"></div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- BARANG -->
-  <div id="panel-barang" class="panel">
-    <div class="card" style="margin-bottom:12px;">
-      <h3 style="margin-bottom:10px;" id="formTitle">➕ Tambah Barang Baru</h3>
-      <div class="form-row">
-        <div class="form-group" style="flex:2;">
-          <label>Nama Barang *</label>
-          <input type="text" id="namaBarang" placeholder="Contoh: Indomie Goreng">
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label>Kategori</label>
-          <select id="kategoriBarang">
-            <option value="Sembako">🍚 Sembako</option>
-            <option value="Minuman">🥤 Minuman</option>
-            <option value="Makanan">🍜 Makanan</option>
-            <option value="Mandi">🧼 Mandi</option>
-            <option value="Cuci">🧺 Cuci</option>
-            <option value="Bumbu">🧂 Bumbu Dapur</option>
-            <option value="Lainnya">📦 Lainnya</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group" style="flex:1;">
-          <label>Isi per Pack (pcs) *</label>
-          <input type="number" id="isiPerPack" placeholder="40" value="1" min="1" oninput="hitungInfoBarang()">
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label>Harga Beli per Pack (Rp) *</label>
-          <input type="text" id="hargaBeliPack" placeholder="100.000" oninput="formatRibuanInput(this); hitungInfoBarang()">
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label>Harga Jual per pcs (Rp) *</label>
-          <input type="text" id="hargaJualPcs" placeholder="3.500" oninput="formatRibuanInput(this); hitungInfoBarang()">
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label>Harga Jual per Pack (Rp) *</label>
-          <input type="text" id="hargaJualPack" placeholder="135.000" oninput="formatRibuanInput(this); hitungInfoBarang()">
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group" style="flex:1;">
-          <label>Stok Awal (dalam pack) *</label>
-          <input type="number" id="stokAwalPack" placeholder="2" oninput="hitungInfoBarang()">
-        </div>
-        <div class="form-group" style="flex:2;">
-          <label>Diskon Barang (opsional)</label>
-          <div class="diskon-barang-box">
-            <div class="diskon-row-barang">
-              <select id="jenisDiskonBarang" onchange="hitungInfoBarang()">
+        <div class="card keranjang">
+          <h3 style="margin-bottom:8px;">🛒 Keranjang Belanja</h3>
+          <div class="keranjang-list" id="keranjangList"></div>
+          <div class="total-box">
+            <div class="total-row"><span>Subtotal</span><span id="subtotalHarga">Rp 0</span></div>
+            <div class="diskon-row">
+              <select id="jenisDiskon" onchange="renderKeranjang()">
                 <option value="rp">Diskon Rp</option>
                 <option value="persen">Diskon %</option>
               </select>
-              <input type="text" id="diskonBarang" placeholder="0" value="0" oninput="formatRibuanInput(this); hitungInfoBarang()">
+              <input type="text" id="inputDiskon" placeholder="0" value="0" oninput="formatRibuanInput(this); renderKeranjang()">
             </div>
-            <div id="diskonHint" style="font-size:12px; color:#7a4b00;">Isi diskon jika barang sedang promo.</div>
+            <div class="total-row" style="color:#c62828;"><span>Potongan</span><span id="potonganHarga">- Rp 0</span></div>
+            <div class="total-row big"><span>Total Bayar</span><span id="totalHarga">Rp 0</span></div>
+            <input type="text" class="bayar-input" id="inputBayar" placeholder="Uang dibayar..." oninput="formatRibuanInput(this); hitungKembalian()">
+            <div class="info-bayar" id="infoBayar">Masukkan uang bayar ≥ total belanja.</div>
+            <div class="kembalian" id="kembalian">Kembalian: Rp 0</div>
+            <button class="btn btn-primary" style="width:100%;" id="btnBayar" onclick="prosesBayar()">💵 BAYAR &amp; CETAK STRUK</button>
+            <button class="btn btn-secondary" style="width:100%; margin-top:6px;" onclick="kosongkanKeranjang()">Kosongkan</button>
           </div>
         </div>
       </div>
-      <div class="form-row">
-        <div class="form-group" style="flex:2;">
-          <label>Tanggal Kedaluwarsa (opsional)</label>
-          <div class="exp-picker">
-            <div class="exp-date-row">
-              <select id="expHari" onchange="updateExpFromSelect()"></select>
-              <select id="expBulan" onchange="updateExpFromSelect()"></select>
-              <select id="expTahun" onchange="updateExpFromSelect()"></select>
-            </div>
-            <div class="quick-btns">
-              <button type="button" onclick="setExpCepat(0)">Hari ini</button>
-              <button type="button" onclick="setExpCepat(7)">+7 hari</button>
-              <button type="button" onclick="setExpCepat(30)">+30 hari</button>
-              <button type="button" onclick="setExpCepat(90)">+90 hari</button>
-              <button type="button" onclick="setExpCepat(365)">+1 tahun</button>
-              <button type="button" onclick="clearExp()" style="color:#c62828; border-color:#c62828;">Kosongkan</button>
-            </div>
-            <div class="exp-hint" id="expHint">Pilih tanggal.</div>
+    </div>
+
+    <!-- BARANG -->
+    <div id="panel-barang" class="panel">
+      <div class="card" style="margin-bottom:12px;">
+        <h3 style="margin-bottom:10px;" id="formTitle">➕ Tambah Barang Baru</h3>
+        <div class="form-row">
+          <div class="form-group" style="flex:2;">
+            <label>Nama Barang *</label>
+            <input type="text" id="namaBarang" placeholder="Contoh: Indomie Goreng">
           </div>
-          <input type="hidden" id="expBarang">
+          <div class="form-group" style="flex:1;">
+            <label>Kategori</label>
+            <select id="kategoriBarang">
+              <option value="Sembako">🍚 Sembako</option>
+              <option value="Minuman">🥤 Minuman</option>
+              <option value="Makanan">🍜 Makanan</option>
+              <option value="Mandi">🧼 Mandi</option>
+              <option value="Cuci">🧺 Cuci</option>
+              <option value="Bumbu">🧂 Bumbu Dapur</option>
+              <option value="Lainnya">📦 Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;">
+            <label>Isi per Pack (pcs) *</label>
+            <input type="number" id="isiPerPack" placeholder="40" value="1" min="1" oninput="hitungInfoBarang()">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Harga Beli per Pack (Rp) *</label>
+            <input type="text" id="hargaBeliPack" placeholder="100.000" oninput="formatRibuanInput(this); hitungInfoBarang()">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Harga Jual per pcs (Rp) *</label>
+            <input type="text" id="hargaJualPcs" placeholder="3.500" oninput="formatRibuanInput(this); hitungInfoBarang()">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Harga Jual per Pack (Rp) *</label>
+            <input type="text" id="hargaJualPack" placeholder="135.000" oninput="formatRibuanInput(this); hitungInfoBarang()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;">
+            <label>Stok Awal (dalam pack) *</label>
+            <input type="number" id="stokAwalPack" placeholder="2" oninput="hitungInfoBarang()">
+          </div>
+          <div class="form-group" style="flex:2;">
+            <label>Diskon Barang (opsional)</label>
+            <div class="diskon-barang-box">
+              <div class="diskon-row-barang">
+                <select id="jenisDiskonBarang" onchange="hitungInfoBarang()">
+                  <option value="rp">Diskon Rp</option>
+                  <option value="persen">Diskon %</option>
+                </select>
+                <input type="text" id="diskonBarang" placeholder="0" value="0" oninput="formatRibuanInput(this); hitungInfoBarang()">
+              </div>
+              <div id="diskonHint" style="font-size:12px; color:#7a4b00;">Isi diskon jika barang sedang promo.</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:2;">
+            <label>Tanggal Kedaluwarsa (opsional)</label>
+            <div class="exp-picker">
+              <div class="exp-date-row">
+                <select id="expHari" onchange="updateExpFromSelect()"></select>
+                <select id="expBulan" onchange="updateExpFromSelect()"></select>
+                <select id="expTahun" onchange="updateExpFromSelect()"></select>
+              </div>
+              <div class="quick-btns">
+                <button type="button" onclick="setExpCepat(0)">Hari ini</button>
+                <button type="button" onclick="setExpCepat(7)">+7 hari</button>
+                <button type="button" onclick="setExpCepat(30)">+30 hari</button>
+                <button type="button" onclick="setExpCepat(90)">+90 hari</button>
+                <button type="button" onclick="setExpCepat(365)">+1 tahun</button>
+                <button type="button" onclick="clearExp()" style="color:#c62828; border-color:#c62828;">Kosongkan</button>
+              </div>
+              <div class="exp-hint" id="expHint">Pilih tanggal.</div>
+            </div>
+            <input type="hidden" id="expBarang">
+          </div>
+        </div>
+        <div id="infoLabaBarang" class="laba-info">Isi data untuk melihat perhitungan.</div>
+        <button class="btn btn-primary" style="width:auto; padding:10px 28px;" onclick="tambahBarang()">✅ Simpan Barang</button>
+        <button class="btn btn-secondary btn-sm" style="margin-left:8px; color:#333;" onclick="resetForm()">Reset</button>
+      </div>
+
+      <div class="card">
+        <div class="tabel-barang-header">
+          <h3>📋 Daftar Barang (<span id="jumlahBarang">0</span>)</h3>
+          <div class="tabel-barang-controls">
+            <input type="text" id="searchBarang" placeholder="🔍 Cari barang..." oninput="renderBarang()">
+            <select id="filterKategoriBarang" onchange="renderBarang()">
+              <option value="">Semua Kategori</option>
+              <option value="Sembako">🍚 Sembako</option>
+              <option value="Minuman">🥤 Minuman</option>
+              <option value="Makanan">🍜 Makanan</option>
+              <option value="Mandi">🧼 Mandi</option>
+              <option value="Cuci">🧺 Cuci</option>
+              <option value="Bumbu">🧂 Bumbu Dapur</option>
+              <option value="Lainnya">📦 Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="tabelBarang">
+            <thead>
+              <tr><th>Nama</th><th>Kategori</th><th>Isi/Pack</th><th>Batch</th><th>Stok Pack</th><th>Stok Sisa (pcs)</th><th>Total pcs</th><th>Aksi</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
         </div>
       </div>
-      <div id="infoLabaBarang" class="laba-info">Isi data untuk melihat perhitungan.</div>
-      <button class="btn btn-primary" style="width:auto; padding:10px 28px;" onclick="tambahBarang()">✅ Simpan Barang</button>
-      <button class="btn btn-secondary btn-sm" style="margin-left:8px; color:#333;" onclick="resetForm()">Reset</button>
     </div>
 
-    <div class="card">
-      <div class="tabel-barang-header">
-        <h3>📋 Daftar Barang (<span id="jumlahBarang">0</span>)</h3>
-        <div class="tabel-barang-controls">
-          <input type="text" id="searchBarang" placeholder="🔍 Cari barang..." oninput="renderBarang()">
-          <select id="filterKategoriBarang" onchange="renderBarang()">
-            <option value="">Semua Kategori</option>
-            <option value="Sembako">🍚 Sembako</option>
-            <option value="Minuman">🥤 Minuman</option>
-            <option value="Makanan">🍜 Makanan</option>
-            <option value="Mandi">🧼 Mandi</option>
-            <option value="Cuci">🧺 Cuci</option>
-            <option value="Bumbu">🧂 Bumbu Dapur</option>
-            <option value="Lainnya">📦 Lainnya</option>
-          </select>
+    <!-- LAPORAN -->
+    <div id="panel-laporan" class="panel">
+      <div class="stat-grid">
+        <div class="stat"><div class="label">Omzet Hari Ini</div><div class="value" id="statOmzet">Rp 0</div></div>
+        <div class="stat"><div class="label">Jumlah Transaksi</div><div class="value" id="statTrx">0</div></div>
+        <div class="stat"><div class="label">Barang Terjual</div><div class="value" id="statQty">0</div></div>
+        <div class="stat alert"><div class="label">⚠️ Mendekati Kedaluwarsa</div><div class="value" id="statExp">0</div></div>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <h3 style="margin-bottom:8px;">⏰ Peringatan Kedaluwarsa</h3>
+        <div class="exp-alert-list" id="expAlertList"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;">🧾 Riwayat Transaksi Hari Ini</h3>
+        <div style="overflow-x:auto;">
+          <table id="tabelRiwayat">
+            <thead><tr><th>Jam</th><th>Item</th><th>Subtotal</th><th>Diskon</th><th>Total</th><th>Bayar</th><th>Kembali</th></tr></thead>
+            <tbody></tbody>
+          </table>
         </div>
       </div>
-      <div style="overflow-x:auto;">
-        <table id="tabelBarang">
-          <thead>
-            <tr><th>Nama</th><th>Kategori</th><th>Isi/Pack</th><th>Batch</th><th>Stok Pack</th><th>Stok Sisa (pcs)</th><th>Total pcs</th><th>Aksi</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
     </div>
-  </div>
 
-  <!-- LAPORAN -->
-  <div id="panel-laporan" class="panel">
-    <div class="stat-grid">
-      <div class="stat"><div class="label">Omzet Hari Ini</div><div class="value" id="statOmzet">Rp 0</div></div>
-      <div class="stat"><div class="label">Jumlah Transaksi</div><div class="value" id="statTrx">0</div></div>
-      <div class="stat"><div class="label">Barang Terjual</div><div class="value" id="statQty">0</div></div>
-      <div class="stat alert"><div class="label">⚠️ Mendekati Kedaluwarsa</div><div class="value" id="statExp">0</div></div>
-    </div>
-    <div class="card" style="margin-bottom:12px;">
-      <h3 style="margin-bottom:8px;">⏰ Peringatan Kedaluwarsa</h3>
-      <div class="exp-alert-list" id="expAlertList"></div>
-    </div>
-    <div class="card">
-      <h3 style="margin-bottom:8px;">🧾 Riwayat Transaksi Hari Ini</h3>
-      <div style="overflow-x:auto;">
-        <table id="tabelRiwayat">
-          <thead><tr><th>Jam</th><th>Item</th><th>Subtotal</th><th>Diskon</th><th>Total</th><th>Bayar</th><th>Kembali</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- CATATAN AKTIVITAS -->
-  <div id="panel-kartustok" class="panel">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-        <h3>📒 Catatan Aktivitas</h3>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <select id="filterBarang" onchange="renderKartuStok()" style="padding:8px; border-radius:8px; border:1px solid #ccc; font-size:13px;">
-            <option value="">Semua Barang</option>
-          </select>
-          <select id="filterJenis" onchange="renderKartuStok()" style="padding:8px; border-radius:8px; border:1px solid #ccc; font-size:13px;">
-            <option value="">Semua Jenis</option>
-            <option value="masuk">Masuk</option>
-            <option value="keluar">Keluar</option>
-          </select>
+    <!-- CATATAN AKTIVITAS -->
+    <div id="panel-kartustok" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h3>📒 Catatan Aktivitas</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="filterBarang" onchange="renderKartuStok()" style="padding:8px; border-radius:8px; border:1px solid #ccc; font-size:13px;">
+              <option value="">Semua Barang</option>
+            </select>
+            <select id="filterJenis" onchange="renderKartuStok()" style="padding:8px; border-radius:8px; border:1px solid #ccc; font-size:13px;">
+              <option value="">Semua Jenis</option>
+              <option value="masuk">Masuk</option>
+              <option value="keluar">Keluar</option>
+            </select>
+          </div>
         </div>
-      </div>
-      <div style="overflow-x:auto;">
-        <table class="kartu-stok-table" id="tabelKartuStok">
-          <thead>
-            <tr><th>Waktu</th><th>Barang</th><th>Jenis</th><th>Jumlah (pcs)</th><th>Pack Sebelum</th><th>Pack Sesudah</th><th>Sisa Sebelum</th><th>Sisa Sesudah</th><th>Keterangan</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <div style="overflow-x:auto;">
+          <table class="kartu-stok-table" id="tabelKartuStok">
+            <thead>
+              <tr><th>Waktu</th><th>Barang</th><th>Jenis</th><th>Jumlah (pcs)</th><th>Pack Sebelum</th><th>Pack Sesudah</th><th>Sisa Sebelum</th><th>Sisa Sesudah</th><th>Keterangan</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -544,30 +641,101 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // ============================================================
 
 let supabase = null;
+let currentUser = null;
 
-// ===== CEK KONFIGURASI & INISIALISASI =====
+// ===== CEK KONFIGURASI (Lapisan 0) =====
 function cekKonfigurasi() {
-  const el = document.getElementById('connStatus');
+  const setup = document.getElementById('setupScreen');
+  const auth = document.getElementById('authScreen');
   if (SUPABASE_URL.includes('PROJECT_ANDA') || SUPABASE_ANON_KEY.includes('ANON_KEY_ANDA')) {
-    el.textContent = '⚠️ Ganti URL & KEY dulu!';
-    el.className = 'status-badge status-err';
+    setup.classList.remove('hidden');
+    auth.classList.add('hidden');
     return false;
   }
   if (typeof window.supabase === 'undefined') {
-    el.textContent = '⚠️ CDN Supabase gagal dimuat';
-    el.className = 'status-badge status-err';
+    setup.querySelector('h2').textContent = '⚠️ CDN Supabase Gagal Dimuat';
+    setup.querySelector('p').innerHTML = 'Periksa koneksi internet Anda, lalu refresh halaman. Jika masih gagal, coba buka di browser lain atau matikan ekstensi pemblokir.';
+    setup.classList.remove('hidden');
+    auth.classList.add('hidden');
     return false;
   }
   try {
     supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    el.textContent = '🔌 Terhubung';
-    el.className = 'status-badge status-warn';
+    setup.classList.add('hidden');
+    auth.classList.remove('hidden');
     return true;
   } catch (e) {
-    el.textContent = '⚠️ Error: ' + e.message;
-    el.className = 'status-badge status-err';
+    setup.querySelector('h2').textContent = '⚠️ Gagal Terhubung ke Supabase';
+    setup.querySelector('p').textContent = 'Error: ' + e.message;
+    setup.classList.remove('hidden');
+    auth.classList.add('hidden');
     return false;
   }
+}
+
+// ===== SWITCH TAB AUTH =====
+function switchAuthTab(tab) {
+  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
+  document.getElementById('formLogin').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('formSignup').classList.toggle('hidden', tab !== 'signup');
+  document.getElementById('authMsg').className = 'auth-msg';
+}
+
+function showAuthMsg(msg, tipe) {
+  const el = document.getElementById('authMsg');
+  el.textContent = msg;
+  el.className = 'auth-msg show ' + tipe;
+}
+
+// ===== LOGIN =====
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showAuthMsg('Isi email dan password!', 'error'); return; }
+  const btn = document.getElementById('btnLogin');
+  btn.disabled = true; btn.textContent = '⏳ Memproses...';
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
+    if (error) { showAuthMsg('Gagal masuk: ' + error.message, 'error'); btn.disabled = false; btn.textContent = '🔓 Masuk'; return; }
+    showAuthMsg('Berhasil masuk! Memuat aplikasi...', 'success');
+    // onAuthStateChange akan handle tampilan
+  } catch (e) {
+    showAuthMsg('Error: ' + e.message, 'error');
+    btn.disabled = false; btn.textContent = '🔓 Masuk';
+  }
+}
+
+// ===== DAFTAR =====
+async function doSignup() {
+  const email = document.getElementById('signupEmail').value.trim();
+  const pass = document.getElementById('signupPass').value;
+  const pass2 = document.getElementById('signupPass2').value;
+  if (!email || !pass) { showAuthMsg('Isi email dan password!', 'error'); return; }
+  if (pass.length < 6) { showAuthMsg('Password minimal 6 karakter!', 'error'); return; }
+  if (pass !== pass2) { showAuthMsg('Konfirmasi password tidak cocok!', 'error'); return; }
+  const btn = document.getElementById('btnSignup');
+  btn.disabled = true; btn.textContent = '⏳ Memproses...';
+  try {
+    const { data, error } = await supabase.auth.signUp({ email, password: pass });
+    if (error) { showAuthMsg('Gagal daftar: ' + error.message, 'error'); btn.disabled = false; btn.textContent = '📝 Buat Akun'; return; }
+    // Jika email confirmation dimatikan, session langsung aktif
+    if (data.session) {
+      showAuthMsg('Berhasil daftar & masuk!', 'success');
+    } else {
+      showAuthMsg('Berhasil daftar! Cek email untuk verifikasi, lalu login.', 'success');
+    }
+  } catch (e) {
+    showAuthMsg('Error: ' + e.message, 'error');
+    btn.disabled = false; btn.textContent = '📝 Buat Akun';
+  }
+}
+
+// ===== LOGOUT =====
+async function doLogout() {
+  if (!confirm('Keluar dari akun?')) return;
+  await supabase.auth.signOut();
+  // onAuthStateChange akan handle tampilan
 }
 
 // ===== STATE =====
@@ -619,7 +787,7 @@ function statusExp(exp) {
   return { class: 'exp-aman', text: `Sisa ${s} hari` };
 }
 
-// ===== FORMAT RIBUAN (fungsi utama yang diminta) =====
+// ===== FORMAT RIBUAN =====
 function formatRibuanInput(el) {
   let angka = el.value.replace(/[^\d]/g, '');
   if (angka === '') { el.value = ''; return; }
@@ -651,36 +819,9 @@ function labelDiskonBatch(bt) {
   return bt.jenisDiskon === 'persen' ? bt.diskon + '%' : 'Rp ' + Number(bt.diskon).toLocaleString('id-ID');
 }
 
-// ===== AUTH =====
-async function authSignUp() {
-  if (!supabase) { toast('Supabase belum siap!', 'error'); return; }
-  const email = document.getElementById('authEmail').value;
-  const password = document.getElementById('authPass').value;
-  if (!email || !password) { toast('Isi email & password!', 'error'); return; }
-  const { error } = await supabase.auth.signUp({ email, password });
-  if (error) { toast('Gagal daftar: ' + error.message, 'error'); return; }
-  toast('Berhasil daftar! Silakan masuk.', 'success');
-}
-async function authSignIn() {
-  if (!supabase) { toast('Supabase belum siap!', 'error'); return; }
-  const email = document.getElementById('authEmail').value;
-  const password = document.getElementById('authPass').value;
-  if (!email || !password) { toast('Isi email & password!', 'error'); return; }
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) { toast('Gagal masuk: ' + error.message, 'error'); return; }
-  toast('Berhasil masuk!', 'success');
-}
-async function authSignOut() {
-  if (!supabase) return;
-  await supabase.auth.signOut();
-  barang = []; keranjang = []; transaksi = []; kartuStok = [];
-  renderSemua();
-  toast('Sudah keluar.', 'success');
-}
-
-// ===== MUAT DATA DENGAN ERROR HANDLING =====
+// ===== MUAT DATA =====
 async function muatSemuaData() {
-  if (!supabase) return;
+  if (!supabase || !currentUser) return;
   const status = document.getElementById('dbStatus');
   status.textContent = '💾 Memuat...';
   try {
@@ -1179,7 +1320,7 @@ async function hapusBarang(id) {
   toast('Barang dihapus', 'success');
 }
 
-// ===== EDIT BARANG (daftar batch) =====
+// ===== EDIT BARANG =====
 function bukaModalEditBarang(id) {
   editBarangId = id;
   const b = barang.find(x => x.id === id);
@@ -1401,30 +1542,39 @@ isiPicker('expHari', 'expBulan', 'expTahun');
 isiPicker('batchExpHari', 'batchExpBulan', 'batchExpTahun');
 setExpCepat(0);
 setBatchExpCepat(30);
-renderSemua();
 
-// Cek konfigurasi dan init auth
 if (cekKonfigurasi()) {
   supabase.auth.onAuthStateChange((event, session) => {
-    const status = document.getElementById('authStatus');
+    const setup = document.getElementById('setupScreen');
+    const auth = document.getElementById('authScreen');
+    const mainApp = document.getElementById('mainApp');
     const conn = document.getElementById('connStatus');
+    const userEmail = document.getElementById('userEmail');
+    const authStatus = document.getElementById('authStatus');
+
     if (session) {
-      status.textContent = '✅ ' + session.user.email;
-      status.style.color = '#2e7d32';
+      currentUser = session.user;
+      setup.classList.add('hidden');
+      auth.classList.add('hidden');
+      mainApp.classList.add('show');
+      userEmail.textContent = session.user.email;
       conn.textContent = '🔌 Terhubung • Login';
       conn.className = 'status-badge status-ok';
       muatSemuaData();
     } else {
-      status.textContent = 'Belum login';
-      status.style.color = '#c62828';
+      currentUser = null;
+      setup.classList.add('hidden');
+      auth.classList.remove('hidden');
+      mainApp.classList.remove('show');
       conn.textContent = '🔌 Terhubung • Belum login';
       conn.className = 'status-badge status-warn';
       barang = []; keranjang = []; transaksi = []; kartuStok = [];
       renderSemua();
+      showAuthMsg('Silakan masuk atau daftar untuk melanjutkan.', 'success');
     }
   });
 } else {
-  document.getElementById('dbStatus').textContent = '⚠️ Konfigurasi belum diisi';
+  // Setup screen sudah tampil dari cekKonfigurasi()
 }
 </script>
 </body>
