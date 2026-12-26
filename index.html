@@ -110,7 +110,6 @@
   .kartu-stok-table th { font-size:11px; }
   .kartu-stok-table .masuk { color:#2e7d32; font-weight:bold; }
   .kartu-stok-table .keluar { color:#c62828; font-weight:bold; }
-  .kartu-stok-table .sisa { font-weight:bold; }
   .laba-info { background:#e8f5e9; border:1px solid #a5d6a7; border-radius:8px; padding:8px 12px; font-size:12px; margin-bottom:10px; }
   .laba-info b { color:#2e7d32; }
   .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:9998; padding:16px; }
@@ -171,7 +170,10 @@
   #authBar input { padding:8px 12px; border:1px solid #ccc; border-radius:8px; font-size:13px; }
   #authBar button { padding:8px 14px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:13px; color:#fff; }
   #authStatus { font-size:13px; font-weight:bold; }
-  .loading { text-align:center; padding:20px; color:#888; }
+  .status-badge { padding:4px 10px; border-radius:8px; font-size:12px; font-weight:bold; }
+  .status-ok { background:#e8f5e9; color:#2e7d32; }
+  .status-err { background:#ffebee; color:#c62828; }
+  .status-warn { background:#fff8e1; color:#f57f17; }
 </style>
 </head>
 <body>
@@ -183,6 +185,7 @@
     <button style="background:#1565c0;" onclick="authSignUp()">Daftar</button>
     <button style="background:#2e7d32;" onclick="authSignIn()">Masuk</button>
     <button style="background:#c62828;" onclick="authSignOut()">Keluar</button>
+    <span id="connStatus" class="status-badge" style="margin-left:auto;">🔌 Cek koneksi...</span>
   </div>
 
   <header>
@@ -200,7 +203,7 @@
     <div class="tab" onclick="switchTab('kartustok', this)">📒 Catatan Aktivitas</div>
   </div>
 
-  <!-- ===== KASIR ===== -->
+  <!-- KASIR -->
   <div id="panel-kasir" class="panel active">
     <div class="diskon-scroll-wrap">
       <div class="diskon-scroll-header">
@@ -254,7 +257,7 @@
     </div>
   </div>
 
-  <!-- ===== BARANG ===== -->
+  <!-- BARANG -->
   <div id="panel-barang" class="panel">
     <div class="card" style="margin-bottom:12px;">
       <h3 style="margin-bottom:10px;" id="formTitle">➕ Tambah Barang Baru</h3>
@@ -368,7 +371,7 @@
     </div>
   </div>
 
-  <!-- ===== LAPORAN ===== -->
+  <!-- LAPORAN -->
   <div id="panel-laporan" class="panel">
     <div class="stat-grid">
       <div class="stat"><div class="label">Omzet Hari Ini</div><div class="value" id="statOmzet">Rp 0</div></div>
@@ -391,7 +394,7 @@
     </div>
   </div>
 
-  <!-- ===== CATATAN AKTIVITAS ===== -->
+  <!-- CATATAN AKTIVITAS -->
   <div id="panel-kartustok" class="panel">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
@@ -419,7 +422,7 @@
   </div>
 </div>
 
-<!-- ===== MODAL PILIH BATCH + SATUAN ===== -->
+<!-- MODAL PILIH BATCH -->
 <div class="modal-overlay" id="modalSatuan">
   <div class="modal">
     <h3 id="modalNama">Pilih Batch</h3>
@@ -451,7 +454,7 @@
   </div>
 </div>
 
-<!-- ===== MODAL EDIT BARANG (daftar batch) ===== -->
+<!-- MODAL EDIT BARANG -->
 <div class="modal-overlay" id="modalEditBarang">
   <div class="modal" style="max-width:600px;">
     <h3 id="editBarangNama">Edit Barang</h3>
@@ -464,7 +467,7 @@
   </div>
 </div>
 
-<!-- ===== MODAL BATCH (tambah/edit) ===== -->
+<!-- MODAL BATCH -->
 <div class="modal-overlay" id="modalBatch">
   <div class="modal">
     <h3 id="batchFormTitle">➕ Tambah Batch</h3>
@@ -535,17 +538,43 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ===== GANTI INI =====
+// ===== GANTI DUA BARIS INI DENGAN KREDENSIAL SUPABASE ANDA =====
 const SUPABASE_URL = 'https://PROJECT_ANDA.supabase.co';
 const SUPABASE_ANON_KEY = 'ANON_KEY_ANDA';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// ============================================================
+
+let supabase = null;
+
+// ===== CEK KONFIGURASI & INISIALISASI =====
+function cekKonfigurasi() {
+  const el = document.getElementById('connStatus');
+  if (SUPABASE_URL.includes('PROJECT_ANDA') || SUPABASE_ANON_KEY.includes('ANON_KEY_ANDA')) {
+    el.textContent = '⚠️ Ganti URL & KEY dulu!';
+    el.className = 'status-badge status-err';
+    return false;
+  }
+  if (typeof window.supabase === 'undefined') {
+    el.textContent = '⚠️ CDN Supabase gagal dimuat';
+    el.className = 'status-badge status-err';
+    return false;
+  }
+  try {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    el.textContent = '🔌 Terhubung';
+    el.className = 'status-badge status-warn';
+    return true;
+  } catch (e) {
+    el.textContent = '⚠️ Error: ' + e.message;
+    el.className = 'status-badge status-err';
+    return false;
+  }
+}
 
 // ===== STATE =====
 let barang = [];
 let keranjang = [];
 let transaksi = [];
 let kartuStok = [];
-let editId = null;
 let modalBarangId = null;
 let modalSatuan = 'pcs';
 let modalBatchId = null;
@@ -557,72 +586,6 @@ const kategoriWarna = {
   'Mandi': '#7b1fa2', 'Cuci': '#00838f', 'Bumbu': '#d84315', 'Lainnya': '#616161'
 };
 const NAMA_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-
-// ===== AUTH =====
-async function authSignUp() {
-  const email = document.getElementById('authEmail').value;
-  const password = document.getElementById('authPass').value;
-  if (!email || !password) { toast('Isi email dan password!', 'error'); return; }
-  const { error } = await supabase.auth.signUp({ email, password });
-  if (error) { toast('Gagal daftar: ' + error.message, 'error'); return; }
-  toast('Berhasil daftar! Silakan masuk.', 'success');
-}
-async function authSignIn() {
-  const email = document.getElementById('authEmail').value;
-  const password = document.getElementById('authPass').value;
-  if (!email || !password) { toast('Isi email dan password!', 'error'); return; }
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) { toast('Gagal masuk: ' + error.message, 'error'); return; }
-  toast('Berhasil masuk!', 'success');
-}
-async function authSignOut() {
-  await supabase.auth.signOut();
-  barang = []; keranjang = []; transaksi = []; kartuStok = [];
-  renderSemua();
-  toast('Sudah keluar.', 'success');
-}
-supabase.auth.onAuthStateChange((event, session) => {
-  const status = document.getElementById('authStatus');
-  if (session) {
-    status.textContent = '✅ ' + session.user.email;
-    status.style.color = '#2e7d32';
-    muatSemuaData();
-  } else {
-    status.textContent = 'Belum login';
-    status.style.color = '#c62828';
-    barang = []; keranjang = []; transaksi = []; kartuStok = [];
-    renderSemua();
-  }
-});
-
-// ===== MUAT DATA =====
-async function muatSemuaData() {
-  document.getElementById('dbStatus').textContent = '💾 Memuat...';
-  const { data: brgData } = await supabase.from('barang').select('*, batch(*)').order('created_at', { ascending: false });
-  barang = (brgData || []).map(b => ({
-    id: b.id, nama: b.nama, kategori: b.kategori, isiPerPack: b.isi_per_pack,
-    batch: (b.batch || []).map(bt => ({
-      id: bt.id, hargaBeliPack: bt.harga_beli_pack, harga: bt.harga_jual_pcs,
-      hargaPack: bt.harga_jual_pack, jenisDiskon: bt.jenis_diskon, diskon: bt.diskon,
-      stokPack: bt.stok_pack, stokSisaPcs: bt.stok_sisa_pcs, exp: bt.exp
-    }))
-  }));
-  const { data: trxData } = await supabase.from('transaksi').select('*').order('waktu', { ascending: false }).limit(100);
-  transaksi = (trxData || []).map(t => ({
-    id: t.id, waktu: t.waktu, items: t.items, subtotal: t.subtotal,
-    potongan: t.potongan, total: t.total, bayar: t.bayar, kembali: t.kembali
-  }));
-  const { data: stokData } = await supabase.from('kartu_stok').select('*').order('waktu', { ascending: false }).limit(200);
-  kartuStok = (stokData || []).map(k => ({
-    id: k.id, barangId: k.barang_id, nama: k.nama, jenis: k.jenis, jumlah: k.jumlah,
-    stokSebelum: k.stok_sebelum, stokSesudah: k.stok_sesudah,
-    packSebelum: k.pack_sebelum, packSesudah: k.pack_sesudah,
-    sisaSebelum: k.sisa_sebelum, sisaSesudah: k.sisa_sesudah,
-    keterangan: k.keterangan, waktu: k.waktu
-  }));
-  document.getElementById('dbStatus').textContent = `💾 Supabase • ${barang.length} barang`;
-  renderSemua();
-}
 
 // ===== UTIL =====
 function rupiah(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
@@ -655,6 +618,8 @@ function statusExp(exp) {
   if (s <= 30) return { class: 'exp-warn', text: `Sisa ${s} hari` };
   return { class: 'exp-aman', text: `Sisa ${s} hari` };
 }
+
+// ===== FORMAT RIBUAN (fungsi utama yang diminta) =====
 function formatRibuanInput(el) {
   let angka = el.value.replace(/[^\d]/g, '');
   if (angka === '') { el.value = ''; return; }
@@ -686,61 +651,118 @@ function labelDiskonBatch(bt) {
   return bt.jenisDiskon === 'persen' ? bt.diskon + '%' : 'Rp ' + Number(bt.diskon).toLocaleString('id-ID');
 }
 
-// ===== RENDER SEMUA =====
+// ===== AUTH =====
+async function authSignUp() {
+  if (!supabase) { toast('Supabase belum siap!', 'error'); return; }
+  const email = document.getElementById('authEmail').value;
+  const password = document.getElementById('authPass').value;
+  if (!email || !password) { toast('Isi email & password!', 'error'); return; }
+  const { error } = await supabase.auth.signUp({ email, password });
+  if (error) { toast('Gagal daftar: ' + error.message, 'error'); return; }
+  toast('Berhasil daftar! Silakan masuk.', 'success');
+}
+async function authSignIn() {
+  if (!supabase) { toast('Supabase belum siap!', 'error'); return; }
+  const email = document.getElementById('authEmail').value;
+  const password = document.getElementById('authPass').value;
+  if (!email || !password) { toast('Isi email & password!', 'error'); return; }
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) { toast('Gagal masuk: ' + error.message, 'error'); return; }
+  toast('Berhasil masuk!', 'success');
+}
+async function authSignOut() {
+  if (!supabase) return;
+  await supabase.auth.signOut();
+  barang = []; keranjang = []; transaksi = []; kartuStok = [];
+  renderSemua();
+  toast('Sudah keluar.', 'success');
+}
+
+// ===== MUAT DATA DENGAN ERROR HANDLING =====
+async function muatSemuaData() {
+  if (!supabase) return;
+  const status = document.getElementById('dbStatus');
+  status.textContent = '💾 Memuat...';
+  try {
+    const { data: brgData, error: errB } = await supabase.from('barang').select('*, batch(*)').order('created_at', { ascending: false });
+    if (errB) { status.textContent = '⚠️ Error: ' + errB.message; toast('Gagal muat barang: ' + errB.message, 'error'); return; }
+    barang = (brgData || []).map(b => ({
+      id: b.id, nama: b.nama, kategori: b.kategori, isiPerPack: b.isi_per_pack,
+      batch: (b.batch || []).map(bt => ({
+        id: bt.id, hargaBeliPack: bt.harga_beli_pack, harga: bt.harga_jual_pcs,
+        hargaPack: bt.harga_jual_pack, jenisDiskon: bt.jenis_diskon, diskon: bt.diskon,
+        stokPack: bt.stok_pack, stokSisaPcs: bt.stok_sisa_pcs, exp: bt.exp
+      }))
+    }));
+    const { data: trxData } = await supabase.from('transaksi').select('*').order('waktu', { ascending: false }).limit(100);
+    transaksi = (trxData || []).map(t => ({
+      id: t.id, waktu: t.waktu, items: t.items, subtotal: t.subtotal,
+      potongan: t.potongan, total: t.total, bayar: t.bayar, kembali: t.kembali
+    }));
+    const { data: stokData } = await supabase.from('kartu_stok').select('*').order('waktu', { ascending: false }).limit(200);
+    kartuStok = (stokData || []).map(k => ({
+      id: k.id, barangId: k.barang_id, nama: k.nama, jenis: k.jenis, jumlah: k.jumlah,
+      stokSebelum: k.stok_sebelum, stokSesudah: k.stok_sesudah,
+      packSebelum: k.pack_sebelum, packSesudah: k.pack_sesudah,
+      sisaSebelum: k.sisa_sebelum, sisaSesudah: k.sisa_sesudah,
+      keterangan: k.keterangan, waktu: k.waktu
+    }));
+    status.textContent = `💾 Supabase • ${barang.length} barang`;
+    renderSemua();
+  } catch (err) {
+    status.textContent = '⚠️ Error: ' + err.message;
+    toast('Error muat data: ' + err.message, 'error');
+    console.error(err);
+  }
+}
+
+// ===== RENDER =====
 function renderSemua() {
   renderProduk(); renderKeranjang(); renderBarang(); renderDiskonScroll();
   renderLaporan(); isiFilterBarang(); renderKartuStok();
 }
 
-// ===== DASBOR DISKON SCROLL =====
 function renderDiskonScroll() {
   const sortBy = document.getElementById('sortDiskon').value;
   const list = [];
   barang.forEach(b => {
     (b.batch||[]).forEach(bt => {
-      if (adaDiskonBatch(bt) && totalPcsBatch(bt, b.isiPerPack) > 0) {
-        list.push({ barang: b, batch: bt });
-      }
+      if (adaDiskonBatch(bt) && totalPcsBatch(bt, b.isiPerPack) > 0) list.push({ barang: b, batch: bt });
     });
   });
-  if (sortBy === 'diskon') {
-    list.sort((a, b) => {
-      const na = a.batch.jenisDiskon === 'persen' ? a.batch.diskon : a.batch.diskon/a.batch.harga*100;
-      const nb = b.batch.jenisDiskon === 'persen' ? b.batch.diskon : b.batch.diskon/b.batch.harga*100;
-      return nb - na;
-    });
-  } else if (sortBy === 'exp') {
-    list.sort((a, b) => (sisaHari(a.batch.exp) ?? 9999) - (sisaHari(b.batch.exp) ?? 9999));
-  } else {
-    list.sort((a, b) => a.barang.nama.localeCompare(b.barang.nama));
-  }
+  if (sortBy === 'diskon') list.sort((a, b) => {
+    const na = a.batch.jenisDiskon === 'persen' ? a.batch.diskon : a.batch.diskon/a.batch.harga*100;
+    const nb = b.batch.jenisDiskon === 'persen' ? b.batch.diskon : b.batch.diskon/b.batch.harga*100;
+    return nb - na;
+  });
+  else if (sortBy === 'exp') list.sort((a, b) => (sisaHari(a.batch.exp) ?? 9999) - (sisaHari(b.batch.exp) ?? 9999));
+  else list.sort((a, b) => a.barang.nama.localeCompare(b.barang.nama));
   const c = document.getElementById('diskonScroll');
   if (list.length === 0) { c.innerHTML = '<p style="color:#888; font-size:13px; padding:10px;">Belum ada barang diskon</p>'; return; }
   c.innerHTML = list.map(x => {
     const bt = x.batch, b = x.barang, isi = b.isiPerPack;
-    const hargaDiskon = hitungHargaSetelahDiskonPcsBatch(bt);
-    const hargaPackDiskon = hitungHargaSetelahDiskonPackBatch(bt, isi);
+    const hD = hitungHargaSetelahDiskonPcsBatch(bt);
+    const hPD = hitungHargaSetelahDiskonPackBatch(bt, isi);
     const total = totalPcsBatch(bt, isi);
     return `<div class="diskon-card">
       <div class="diskon-badge">-${bt.jenisDiskon === 'persen' ? bt.diskon + '%' : 'Rp ' + Number(bt.diskon).toLocaleString('id-ID')}</div>
       <div class="nama">${b.nama}</div>
       <div class="kategori">${b.kategori} • ${bt.exp ? 'Exp ' + bt.exp : 'Tanpa exp'}</div>
       <div class="harga-normal">${rupiah(bt.harga)}</div>
-      <div class="harga-diskon">${rupiah(hargaDiskon)}</div>
-      <div class="harga-pack">${rupiah(hargaPackDiskon)}/pack</div>
+      <div class="harga-diskon">${rupiah(hD)}</div>
+      <div class="harga-pack">${rupiah(hPD)}/pack</div>
       <div class="stok">Stok: ${total} pcs</div>
     </div>`;
   }).join('');
 }
 
-// ===== KASIR =====
 function renderProduk() {
   const q = document.getElementById('searchProduk').value.toLowerCase();
   const kat = document.getElementById('filterKategori').value;
   const list = document.getElementById('produkList');
   const filtered = barang.filter(b => b.nama.toLowerCase().includes(q) && (!kat || b.kategori === kat));
   if (filtered.length === 0) {
-    list.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>📦 Tidak ada barang</h3><p>Tambahkan barang di tab 📦 Barang.</p></div>';
+    list.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>📦 Tidak ada barang</h3><p>Tambahkan di tab 📦 Barang.</p></div>';
     return;
   }
   list.innerHTML = filtered.map(b => {
@@ -751,35 +773,34 @@ function renderProduk() {
     let btTampil = batches[0];
     if (batches.length > 1) btTampil = batches.slice().sort((a,c) => hitungHargaSetelahDiskonPcsBatch(a) - hitungHargaSetelahDiskonPcsBatch(c))[0];
     if (!btTampil) btTampil = (b.batch && b.batch[0]) || { harga:0, hargaPack:0, diskon:0, jenisDiskon:'rp' };
-    const hargaDiskon = hitungHargaSetelahDiskonPcsBatch(btTampil);
-    const hargaPackDiskon = hitungHargaSetelahDiskonPackBatch(btTampil, isi);
+    const hD = hitungHargaSetelahDiskonPcsBatch(btTampil);
+    const hPD = hitungHargaSetelahDiskonPackBatch(btTampil, isi);
     const dis = adaDiskonBatch(btTampil);
     const modal = hitungModalPerPcsBatch(btTampil, isi);
-    const laba = hargaDiskon - modal;
+    const laba = hD - modal;
     const warna = kategoriWarna[b.kategori] || '#616161';
     return `<div class="produk-item ${habis}" onclick="bukaModal('${b.id}')">
       <span class="kategori-tag" style="background:${warna}">${b.kategori}</span>
       ${b.batch.length > 1 ? `<span class="batch-tag">${b.batch.length} batch</span>` : ''}
       ${dis ? `<span class="diskon-tag">-${btTampil.jenisDiskon === 'persen' ? btTampil.diskon + '%' : 'Rp ' + Number(btTampil.diskon).toLocaleString('id-ID')}</span>` : ''}
       <div class="nama">${b.nama}</div>
-      ${dis && hargaDiskon < btTampil.harga ? `<div class="harga-coret">${rupiah(btTampil.harga)}</div>` : ''}
-      <div class="harga">${rupiah(hargaDiskon)} <span style="font-size:10px; color:#888;">/pcs</span></div>
-      <div class="harga-pack">${rupiah(hargaPackDiskon)} /pack</div>
+      ${dis && hD < btTampil.harga ? `<div class="harga-coret">${rupiah(btTampil.harga)}</div>` : ''}
+      <div class="harga">${rupiah(hD)} <span style="font-size:10px; color:#888;">/pcs</span></div>
+      <div class="harga-pack">${rupiah(hPD)} /pack</div>
       <div class="modal">Modal: ${rupiah(modal)} • Laba: ${rupiah(laba)}</div>
       <div class="stok">Total: ${total} pcs</div>
     </div>`;
   }).join('');
 }
 
+// ===== MODAL PILIH BATCH =====
 function bukaModal(id) {
   const b = barang.find(x => x.id === id);
   if (!b) return;
   if (totalPcsBarang(b) <= 0) { toast('Stok habis!', 'error'); return; }
-  modalBarangId = id;
-  modalSatuan = 'pcs';
-  modalBatchId = null;
+  modalBarangId = id; modalSatuan = 'pcs'; modalBatchId = null;
   document.getElementById('modalNama').textContent = b.nama;
-  document.getElementById('modalInfo').innerHTML = `Total: <b>${totalPcsBarang(b)} pcs</b> • Isi per pack: ${b.isiPerPack}`;
+  document.getElementById('modalInfo').innerHTML = `Total: <b>${totalPcsBarang(b)} pcs</b> • Isi/pack: ${b.isiPerPack}`;
   const batches = (b.batch||[]).filter(bt => totalPcsBatch(bt, b.isiPerPack) > 0);
   document.getElementById('batchList').innerHTML = batches.map(bt => {
     const total = totalPcsBatch(bt, b.isiPerPack);
@@ -793,18 +814,13 @@ function bukaModal(id) {
         ${bt.exp ? `<span style="font-size:10px; padding:2px 6px; border-radius:6px; font-weight:bold;" class="${exp.class}">${exp.text}</span>` : ''}
         ${adaDiskonBatch(bt) ? `<span style="font-size:10px; padding:2px 6px; border-radius:6px; background:#e53935; color:#fff; font-weight:bold;">🏷️ ${labelDiskonBatch(bt)}</span>` : ''}
       </div>
-      <div class="batch-harga">
-        ${rupiah(hD)}/pcs
-        ${hD < bt.harga ? `<small>${rupiah(bt.harga)}</small>` : ''}
-        <div style="font-size:10px; color:#1565c0; margin-top:2px;">${rupiah(hPD)}/pack</div>
-      </div>
+      <div class="batch-harga">${rupiah(hD)}/pcs${hD < bt.harga ? `<small>${rupiah(bt.harga)}</small>` : ''}<div style="font-size:10px; color:#1565c0; margin-top:2px;">${rupiah(hPD)}/pack</div></div>
     </div>`;
   }).join('');
   if (batches.length > 0) pilihBatch(batches[0].id);
   updateTombolSatuan();
   document.getElementById('modalSatuan').classList.add('show');
 }
-
 function pilihBatch(batchId) {
   modalBatchId = batchId;
   document.querySelectorAll('.batch-item').forEach(el => el.classList.remove('aktif'));
@@ -826,11 +842,7 @@ function updateTombolSatuan() {
   document.getElementById('btnPilihPcs').className = modalSatuan === 'pcs' ? 'aktif' : '';
   document.getElementById('btnPilihPack').className = modalSatuan === 'pack' ? 'aktif' : '';
 }
-function ubahQtyModal(d) {
-  const el = document.getElementById('modalQty');
-  el.value = Math.max(1, (Number(el.value)||1) + d);
-  hitungModal();
-}
+function ubahQtyModal(d) { const el = document.getElementById('modalQty'); el.value = Math.max(1, (Number(el.value)||1) + d); hitungModal(); }
 function hitungModal() {
   const b = barang.find(x => x.id === modalBarangId);
   if (!b || !modalBatchId) { document.getElementById('modalHitung').innerHTML = 'Pilih batch.'; return; }
@@ -848,8 +860,7 @@ function hitungModal() {
     Harga: ${rupiah(hargaSatuan)} × ${qty} = <b>${rupiah(totalHarga)}</b><br>
     Modal: ${rupiah(modalTotal)} • Laba: <b>${rupiah(labaTotal)}</b><br>
     Sisa batch: <b>${tersedia - totalPcs} pcs</b>
-    ${tersedia - totalPcs < 0 ? '<span style="color:#c62828;"> ⚠️ Stok tidak cukup!</span>' : ''}
-  `;
+    ${tersedia - totalPcs < 0 ? '<span style="color:#c62828;"> ⚠️ Stok tidak cukup!</span>' : ''}`;
 }
 function konfirmasiModal() {
   const b = barang.find(x => x.id === modalBarangId);
@@ -877,7 +888,7 @@ function renderKeranjang() {
         const tersedia = bt ? totalPcsBatch(bt, k.isiPerPack) : 0;
         const sisa = tersedia - k.totalPcs;
         return `<tr>
-          <td class="nama">${k.nama}<span class="satuan-tag">${k.satuan === 'pack' ? 'PACK ('+k.isiPerPack+' pcs)' : 'PCS'}</span>${k.exp ? `<span class="batch-info">Exp: ${k.exp}</span>` : ''}<span class="sisa-info ${sisa<=10?'warn':''}">Sisa batch: ${sisa} pcs</span></td>
+          <td class="nama">${k.nama}<span class="satuan-tag">${k.satuan === 'pack' ? 'PACK ('+k.isiPerPack+' pcs)' : 'PCS'}</span>${k.exp ? `<span class="batch-info">Exp: ${k.exp}</span>` : ''}<span class="sisa-info ${sisa<=10?'warn':''}">Sisa: ${sisa} pcs</span></td>
           <td class="harga-pcs">${rupiah(k.harga)}/${k.satuan}</td>
           <td><div class="qty-cell"><button onclick="ubahQty(${i},-1)">−</button><span>${k.qty}</span><button onclick="ubahQty(${i},1)">+</button></div></td>
           <td class="subtotal">${rupiah(k.harga*k.qty)}</td>
@@ -917,14 +928,15 @@ function hitungKembalian() {
   const bayar = parseRibuan(document.getElementById('inputBayar').value);
   const el = document.getElementById('kembalian');
   const btn = document.getElementById('btnBayar');
-  if (keranjang.length === 0) { el.textContent = 'Kembalian: Rp 0'; btn.disabled = true; return; }
-  if (bayar === 0) { el.textContent = 'Kembalian: Rp 0'; btn.disabled = true; return; }
+  if (keranjang.length === 0) { el.textContent = 'Kembalian: Rp 0'; el.className = 'kembalian'; btn.disabled = true; return; }
+  if (bayar === 0) { el.textContent = 'Kembalian: Rp 0'; el.className = 'kembalian'; btn.disabled = true; return; }
   const k = bayar - total;
   if (k < 0) { el.textContent = 'Kurang: ' + rupiah(Math.abs(k)); el.className = 'kembalian kurang'; btn.disabled = true; }
   else { el.textContent = 'Kembalian: ' + rupiah(k); el.className = 'kembalian'; btn.disabled = false; }
 }
 
 async function prosesBayar() {
+  if (!supabase) { toast('Supabase belum siap!', 'error'); return; }
   if (keranjang.length === 0) { toast('Keranjang kosong!', 'error'); return; }
   const subtotal = keranjang.reduce((s,k) => s + k.harga*k.qty, 0);
   const jenis = document.getElementById('jenisDiskon').value;
@@ -935,7 +947,6 @@ async function prosesBayar() {
   if (bayar < total) { toast('Uang bayar kurang!', 'error'); return; }
   const kembali = bayar - total;
 
-  // Update stok di batch Supabase
   for (const k of keranjang) {
     const b = barang.find(x => x.id === k.id);
     const bt = b.batch.find(x => x.id === k.batchId);
@@ -946,7 +957,8 @@ async function prosesBayar() {
     const sesudahTotal = sebelumTotal - k.totalPcs;
     const packBaru = Math.floor(sesudahTotal / isi);
     const sisaBaru = sesudahTotal % isi;
-    await supabase.from('batch').update({ stok_pack: packBaru, stok_sisa_pcs: sisaBaru }).eq('id', bt.id);
+    const { error: errU } = await supabase.from('batch').update({ stok_pack: packBaru, stok_sisa_pcs: sisaBaru }).eq('id', bt.id);
+    if (errU) { toast('Gagal update stok: ' + errU.message, 'error'); return; }
     await supabase.from('kartu_stok').insert({
       barang_id: b.id, nama: b.nama, jenis: 'keluar', jumlah: k.totalPcs,
       stok_sebelum: sebelumTotal, stok_sesudah: sesudahTotal,
@@ -1073,9 +1085,9 @@ function hitungInfoBarang() {
 }
 
 async function tambahBarang() {
+  if (!supabase) { toast('Supabase belum siap!', 'error'); return; }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) { toast('Harus login dulu!', 'error'); return; }
-
   const nama = document.getElementById('namaBarang').value.trim();
   const isiPerPack = Number(document.getElementById('isiPerPack').value);
   const hargaBeliPack = parseRibuan(document.getElementById('hargaBeliPack').value);
@@ -1086,7 +1098,6 @@ async function tambahBarang() {
   const diskon = parseRibuan(document.getElementById('diskonBarang').value);
   const kategori = document.getElementById('kategoriBarang').value;
   const exp = document.getElementById('expBarang').value || null;
-
   if (!nama) { toast('Nama wajib!', 'error'); return; }
   if (!isiPerPack || isiPerPack < 1) { toast('Isi per pack minimal 1!', 'error'); return; }
   if (!hargaBeliPack || hargaBeliPack <= 0) { toast('Harga beli > 0!', 'error'); return; }
@@ -1094,22 +1105,15 @@ async function tambahBarang() {
   if (!hargaPack || hargaPack <= 0) { toast('Harga jual pack > 0!', 'error'); return; }
   if (isNaN(stokAwalPack) || stokAwalPack < 0) { toast('Stok wajib!', 'error'); return; }
 
-  // Simpan master barang
-  const { data: b, error: errB } = await supabase.from('barang').insert({
-    user_id: user.id, nama, kategori, isi_per_pack: isiPerPack
-  }).select().single();
+  const { data: b, error: errB } = await supabase.from('barang').insert({ user_id: user.id, nama, kategori, isi_per_pack: isiPerPack }).select().single();
   if (errB) { toast('Gagal simpan barang: ' + errB.message, 'error'); return; }
-
-  // Simpan batch pertama
   const totalPcs = stokAwalPack * isiPerPack;
   const { error: errBt } = await supabase.from('batch').insert({
     barang_id: b.id, user_id: user.id,
     harga_beli_pack: hargaBeliPack, harga_jual_pcs: harga, harga_jual_pack: hargaPack,
-    jenis_diskon: jenisDiskon, diskon,
-    stok_pack: stokAwalPack, stok_sisa_pcs: 0, exp
+    jenis_diskon: jenisDiskon, diskon, stok_pack: stokAwalPack, stok_sisa_pcs: 0, exp
   });
   if (errBt) { toast('Gagal simpan batch: ' + errBt.message, 'error'); return; }
-
   await supabase.from('kartu_stok').insert({
     user_id: user.id, barang_id: b.id, nama, jenis: 'masuk',
     jumlah: totalPcs, stok_sebelum: 0, stok_sesudah: totalPcs,
@@ -1159,7 +1163,7 @@ function renderBarang() {
       <td><b>${total}</b></td>
       <td>
         <button class="btn-sm" style="background:#2e7d32;" onclick="bukaModalEditBarang('${b.id}')">✏️ Edit</button>
-        <button class="btn-sm" style="background:#c62828;" onclick="hapusBarang('${b.id}')">🗑️ Hapus</button>
+        <button class="btn-sm" style="background:#c62828;" onclick="hapusBarang('${b.id}')">🗑️</button>
       </td>
     </tr>`;
   }).join('');
@@ -1175,15 +1179,14 @@ async function hapusBarang(id) {
   toast('Barang dihapus', 'success');
 }
 
-// ===== EDIT BARANG (tampilkan semua batch) =====
+// ===== EDIT BARANG (daftar batch) =====
 function bukaModalEditBarang(id) {
   editBarangId = id;
   const b = barang.find(x => x.id === id);
   if (!b) return;
   document.getElementById('editBarangNama').textContent = 'Edit: ' + b.nama;
-  document.getElementById('editBarangInfo').textContent = `Kategori: ${b.kategori} • Isi per pack: ${b.isiPerPack} pcs • ${b.batch.length} batch`;
-  const list = document.getElementById('editBatchList');
-  list.innerHTML = b.batch.map((bt, idx) => {
+  document.getElementById('editBarangInfo').textContent = `Kategori: ${b.kategori} • Isi/pack: ${b.isiPerPack} pcs • ${b.batch.length} batch`;
+  document.getElementById('editBatchList').innerHTML = b.batch.map((bt, idx) => {
     const total = totalPcsBatch(bt, b.isiPerPack);
     return `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid #ddd; border-radius:8px; margin-bottom:6px; background:#fafafa;">
       <div>
@@ -1215,7 +1218,7 @@ function editBatchSpesifik(batchId) {
   document.getElementById('batchDiskon').value = (bt.diskon || 0).toLocaleString('id-ID');
   if (bt.exp) setBatchExpPickerDariISO(bt.exp); else clearBatchExp();
   document.getElementById('batchFormTitle').textContent = '✏️ Edit Batch';
-  document.getElementById('batchFormInfo').innerHTML = `Barang: <b>${b.nama}</b> • Isi per pack: ${b.isiPerPack} pcs`;
+  document.getElementById('batchFormInfo').innerHTML = `Barang: <b>${b.nama}</b> • Isi/pack: ${b.isiPerPack} pcs`;
   hitungInfoBatch();
   tutupModalEditBarang();
   document.getElementById('modalBatch').classList.add('show');
@@ -1242,7 +1245,7 @@ function bukaModalBatchDariEdit() {
   document.getElementById('batchDiskon').value = '0';
   setBatchExpCepat(30);
   document.getElementById('batchFormTitle').textContent = '➕ Tambah Batch';
-  document.getElementById('batchFormInfo').innerHTML = `Barang: <b>${b.nama}</b> • Isi per pack: ${b.isiPerPack} pcs`;
+  document.getElementById('batchFormInfo').innerHTML = `Barang: <b>${b.nama}</b> • Isi/pack: ${b.isiPerPack} pcs`;
   document.getElementById('infoBatch').innerHTML = 'Isi data batch.';
   tutupModalEditBarang();
   document.getElementById('modalBatch').classList.add('show');
@@ -1262,6 +1265,7 @@ function hitungInfoBatch() {
 }
 
 async function simpanBatch() {
+  if (!supabase) { toast('Supabase belum siap!', 'error'); return; }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) { toast('Harus login!', 'error'); return; }
   const b = barang.find(x => x.id === editBarangId);
@@ -1278,13 +1282,11 @@ async function simpanBatch() {
   if (!hb || !hj || !hjP) { toast('Harga wajib > 0!', 'error'); return; }
 
   if (editBatchId) {
-    // update batch
     const bt = b.batch.find(x => x.id === editBatchId);
     const totalBaru = stokPack * isi;
     const { error } = await supabase.from('batch').update({
       harga_beli_pack: hb, harga_jual_pcs: hj, harga_jual_pack: hjP,
-      jenis_diskon: jenisD, diskon,
-      stok_pack: stokPack, stok_sisa_pcs: 0, exp
+      jenis_diskon: jenisD, diskon, stok_pack: stokPack, stok_sisa_pcs: 0, exp
     }).eq('id', editBatchId);
     if (error) { toast('Gagal update: ' + error.message, 'error'); return; }
     await supabase.from('kartu_stok').insert({
@@ -1296,12 +1298,10 @@ async function simpanBatch() {
       keterangan: `Edit batch (exp ${exp || '-'})`
     });
   } else {
-    // tambah batch baru
     const { error } = await supabase.from('batch').insert({
       barang_id: b.id, user_id: user.id,
       harga_beli_pack: hb, harga_jual_pcs: hj, harga_jual_pack: hjP,
-      jenis_diskon: jenisD, diskon,
-      stok_pack: stokPack, stok_sisa_pcs: 0, exp
+      jenis_diskon: jenisD, diskon, stok_pack: stokPack, stok_sisa_pcs: 0, exp
     });
     if (error) { toast('Gagal tambah batch: ' + error.message, 'error'); return; }
     await supabase.from('kartu_stok').insert({
@@ -1316,12 +1316,9 @@ async function simpanBatch() {
   await muatSemuaData();
   toast('Batch tersimpan!', 'success');
 }
-function tutupModalBatch() {
-  document.getElementById('modalBatch').classList.remove('show');
-  editBatchId = null;
-}
+function tutupModalBatch() { document.getElementById('modalBatch').classList.remove('show'); editBatchId = null; }
 
-// ===== LAPORAN / DASBOR =====
+// ===== LAPORAN =====
 function renderLaporan() {
   const hariIni = new Date().toDateString();
   const trxHariIni = transaksi.filter(t => new Date(t.waktu).toDateString() === hariIni);
@@ -1330,15 +1327,11 @@ function renderLaporan() {
   document.getElementById('statOmzet').textContent = rupiah(omzet);
   document.getElementById('statTrx').textContent = trxHariIni.length;
   document.getElementById('statQty').textContent = qty;
-
-  // peringatan exp
   const expList = [];
-  barang.forEach(b => {
-    (b.batch||[]).forEach(bt => {
-      const s = sisaHari(bt.exp);
-      if (s !== null && s <= 30) expList.push({ b, bt, s });
-    });
-  });
+  barang.forEach(b => (b.batch||[]).forEach(bt => {
+    const s = sisaHari(bt.exp);
+    if (s !== null && s <= 30) expList.push({ b, bt, s });
+  }));
   expList.sort((a,b) => a.s - b.s);
   document.getElementById('statExp').textContent = expList.length;
   document.getElementById('expAlertList').innerHTML = expList.length === 0
@@ -1348,7 +1341,6 @@ function renderLaporan() {
         const label = x.s < 0 ? `KEDALUWARSA (${Math.abs(x.s)} hari lalu)` : `Sisa ${x.s} hari`;
         return `<div class="exp-alert-item ${cls}"><div><b>${x.b.nama}</b> (${x.b.kategori})<br><span style="font-size:11px; color:#555;">Exp: ${x.bt.exp} • Stok: ${totalPcsBatch(x.bt, x.b.isiPerPack)} pcs</span></div><div class="sisa">${label}</div></div>`;
       }).join('');
-
   const tbody = document.querySelector('#tabelRiwayat tbody');
   tbody.innerHTML = trxHariIni.slice().reverse().map(t => `<tr>
     <td>${new Date(t.waktu).toLocaleTimeString('id-ID')}</td>
@@ -1394,6 +1386,15 @@ function renderKartuStok() {
   }).join('');
 }
 
+// ===== ERROR HANDLER GLOBAL =====
+window.addEventListener('error', (e) => {
+  console.error('Global error:', e.error);
+});
+window.addEventListener('unhandledrejection', (e) => {
+  console.error('Unhandled promise:', e.reason);
+  if (e.reason && e.reason.message) toast('Error: ' + e.reason.message, 'error');
+});
+
 // ===== INISIALISASI =====
 document.getElementById('tanggalHeader').textContent = new Date().toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
 isiPicker('expHari', 'expBulan', 'expTahun');
@@ -1401,6 +1402,30 @@ isiPicker('batchExpHari', 'batchExpBulan', 'batchExpTahun');
 setExpCepat(0);
 setBatchExpCepat(30);
 renderSemua();
+
+// Cek konfigurasi dan init auth
+if (cekKonfigurasi()) {
+  supabase.auth.onAuthStateChange((event, session) => {
+    const status = document.getElementById('authStatus');
+    const conn = document.getElementById('connStatus');
+    if (session) {
+      status.textContent = '✅ ' + session.user.email;
+      status.style.color = '#2e7d32';
+      conn.textContent = '🔌 Terhubung • Login';
+      conn.className = 'status-badge status-ok';
+      muatSemuaData();
+    } else {
+      status.textContent = 'Belum login';
+      status.style.color = '#c62828';
+      conn.textContent = '🔌 Terhubung • Belum login';
+      conn.className = 'status-badge status-warn';
+      barang = []; keranjang = []; transaksi = []; kartuStok = [];
+      renderSemua();
+    }
+  });
+} else {
+  document.getElementById('dbStatus').textContent = '⚠️ Konfigurasi belum diisi';
+}
 </script>
 </body>
 </html>
