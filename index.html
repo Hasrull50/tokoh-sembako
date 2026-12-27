@@ -1105,6 +1105,7 @@ async function prosesBayar() {
     const { error: errU } = await supabase.from('batch').update({ stok_pack: packBaru, stok_sisa_pcs: sisaBaru }).eq('id', bt.id);
     if (errU) { toast('Gagal update stok: ' + errU.message, 'error'); return; }
     await supabase.from('kartu_stok').insert({
+      user_id: currentUser.id,
       barang_id: b.id, nama: b.nama, jenis: 'keluar', jumlah: k.totalPcs,
       stok_sebelum: sebelumTotal, stok_sesudah: sesudahTotal,
       pack_sebelum: packSebelum, pack_sesudah: packBaru,
@@ -1113,6 +1114,7 @@ async function prosesBayar() {
     });
   }
   const trx = {
+    user_id: currentUser.id,
     items: keranjang.map(k => ({ nama: k.nama, satuan: k.satuan, qty: k.qty, harga: k.harga, totalPcs: k.totalPcs, exp: k.exp || '' })),
     subtotal, potongan, total, bayar, kembali
   };
