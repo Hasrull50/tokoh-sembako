@@ -171,7 +171,6 @@
   .status-err { background:#ffebee; color:#c62828; }
   .status-warn { background:#fff8e1; color:#f57f17; }
 
-  /* ===== LAYAR AUTH ===== */
   #authScreen { position:fixed; inset:0; background:linear-gradient(135deg,#2e7d32,#66bb6a); display:flex; align-items:center; justify-content:center; padding:20px; z-index:10000; overflow-y:auto; }
   #authScreen.hidden { display:none; }
   .auth-card { background:#fff; border-radius:16px; max-width:420px; width:100%; padding:28px; box-shadow:0 10px 40px rgba(0,0,0,.3); }
@@ -196,7 +195,6 @@
   .auth-msg.success { background:#e8f5e9; color:#2e7d32; border:1px solid #a5d6a7; }
   .auth-info { margin-top:14px; padding:10px; background:#f5f5f5; border-radius:8px; font-size:12px; color:#666; line-height:1.6; }
 
-  /* ===== LAYAR SETUP SUPABASE ===== */
   #setupScreen { position:fixed; inset:0; background:linear-gradient(135deg,#c62828,#e57373); display:flex; align-items:center; justify-content:center; padding:20px; z-index:10001; overflow-y:auto; }
   #setupScreen.hidden { display:none; }
   .setup-card { background:#fff; border-radius:16px; max-width:520px; width:100%; padding:28px; box-shadow:0 10px 40px rgba(0,0,0,.3); }
@@ -205,38 +203,50 @@
   .setup-card code { background:#f5f5f5; padding:2px 6px; border-radius:4px; font-size:12px; color:#c62828; font-weight:bold; }
   .setup-card ol { padding-left:20px; font-size:13px; color:#444; line-height:1.8; }
   .setup-card ol li { margin-bottom:4px; }
+  .setup-card input { width:100%; padding:10px; border:2px solid #ccc; border-radius:8px; font-size:13px; margin-bottom:8px; }
+  .setup-card input:focus { outline:none; border-color:#2e7d32; }
+  .setup-card .btn-setup { width:100%; padding:12px; border:none; border-radius:10px; background:#2e7d32; color:#fff; font-weight:bold; cursor:pointer; font-size:14px; margin-top:6px; }
+  .setup-card .divider { margin:16px 0; border-top:1px dashed #ccc; padding-top:12px; }
 
-  /* ===== APP HIDDEN SAMPAI LOGIN ===== */
   #mainApp { display:none; }
   #mainApp.show { display:block; }
   #topBar { background:#fff; padding:8px 14px; border-radius:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; box-shadow:0 1px 6px rgba(0,0,0,.08); font-size:13px; }
   #topBar .user-info { font-weight:bold; color:#2e7d32; }
   #topBar .logout-btn { padding:6px 14px; border:none; border-radius:6px; background:#c62828; color:#fff; font-weight:bold; cursor:pointer; font-size:12px; }
-  #topBar .status-badge { padding:4px 10px; border-radius:8px; font-size:12px; font-weight:bold; }
 </style>
 </head>
 <body>
 
-<!-- LAYAR SETUP SUPABASE (jika kredensial belum diganti) -->
+<!-- LAYAR SETUP SUPABASE -->
 <div id="setupScreen">
   <div class="setup-card">
-    <h2>⚠️ Konfigurasi Supabase Belum Diisi</h2>
-    <p>Aplikasi tidak bisa jalan sebelum <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> diisi di dalam file HTML.</p>
-    <p><b>Cara memperbaiki:</b></p>
-    <ol>
-      <li>Buka file <code>index.html</code> di editor</li>
-      <li>Cari 2 baris ini di bagian <code>&lt;script&gt;</code>:
-        <br><code>const SUPABASE_URL = 'https://PROJECT_ANDA.supabase.co';</code>
-        <br><code>const SUPABASE_ANON_KEY = 'ANON_KEY_ANDA';</code>
-      </li>
-      <li>Ganti dengan <b>Project URL</b> dan <b>anon public key</b> dari dashboard Supabase (Settings → API)</li>
-      <li>Simpan file, upload ke GitHub, refresh halaman</li>
-    </ol>
-    <p style="margin-top:12px; font-size:12px; color:#888;">Jika sudah diganti tapi layar ini tetap muncul, buka Console (F12) untuk melihat error.</p>
+    <h2>⚠️ Konfigurasi Supabase Belum Lengkap</h2>
+    <p>Masukkan <b>Project URL</b> dan <b>Anon Key</b> dari Supabase Anda.</p>
+
+    <div class="divider">
+      <p style="font-size:12px; color:#666;"><b>Opsi cepat (langsung di layar ini):</b> Tempel URL &amp; Anon Key di bawah, lalu klik Simpan. Data tersimpan di browser ini.</p>
+      <label style="font-size:12px; font-weight:bold; color:#555;">Project URL (contoh: https://abcdefgh.supabase.co)</label>
+      <input type="text" id="setupUrl" placeholder="https://xxxxx.supabase.co">
+      <label style="font-size:12px; font-weight:bold; color:#555;">Anon Public Key (awali eyJ...)</label>
+      <input type="text" id="setupKey" placeholder="eyJhbGciOi...">
+      <button class="btn-setup" onclick="simpanKredensialDariLayar()">🔗 Simpan &amp; Hubungkan</button>
+    </div>
+
+    <div class="divider">
+      <p style="font-size:12px; color:#666;"><b>Atau edit di kode HTML:</b></p>
+      <ol>
+        <li>Buka file <code>index.html</code>, cari:
+          <br><code>const SUPABASE_URL = 'https://PROJECT_ANDA.supabase.co';</code>
+          <br><code>const SUPABASE_ANON_KEY = 'ANON_KEY_ANDA';</code>
+        </li>
+        <li>Ganti dengan <b>Project URL</b> (yang lengkap ada <code>https://...supabase.co</code>) dan <b>anon public key</b> (yang panjang <code>eyJ...</code>) dari Supabase → Settings → API.</li>
+        <li>Klik <b>Commit changes</b> di GitHub, lalu refresh halaman ini.</li>
+      </ol>
+    </div>
   </div>
 </div>
 
-<!-- LAYAR AUTH (wajib login sebelum masuk aplikasi) -->
+<!-- LAYAR AUTH -->
 <div id="authScreen" class="hidden">
   <div class="auth-card">
     <h2>🏪 Kasir Toko Sembako</h2>
@@ -247,7 +257,6 @@
       <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Buat Akun</button>
     </div>
 
-    <!-- FORM MASUK -->
     <div class="auth-form" id="formLogin">
       <label>Email</label>
       <input type="email" id="loginEmail" placeholder="nama@email.com" autocomplete="email">
@@ -256,7 +265,6 @@
       <button class="auth-btn" id="btnLogin" onclick="doLogin()">🔓 Masuk</button>
     </div>
 
-    <!-- FORM DAFTAR -->
     <div class="auth-form hidden" id="formSignup">
       <label>Email</label>
       <input type="email" id="signupEmail" placeholder="nama@email.com" autocomplete="email">
@@ -275,7 +283,7 @@
   </div>
 </div>
 
-<!-- APLIKASI UTAMA (tampil hanya setelah login) -->
+<!-- APLIKASI UTAMA -->
 <div id="mainApp">
   <div class="app">
     <div id="topBar">
@@ -643,24 +651,68 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 let supabase = null;
 let currentUser = null;
 
+// ===== NORMALISASI URL & KEY =====
+function normalisasiUrl(url) {
+  let u = (url || '').trim();
+  if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) {
+    if (u.includes('.supabase.co')) u = 'https://' + u;
+    else if (/^[a-z0-9]{10,30}$/i.test(u)) u = 'https://' + u + '.supabase.co';
+    else u = 'https://' + u;
+  }
+  u = u.replace(/\/+$/, '');
+  return u;
+}
+
+function ambilKredensial() {
+  // Prioritas: localStorage (dari layar setup) -> konstanta di kode
+  const lsUrl = localStorage.getItem('sb_url');
+  const lsKey = localStorage.getItem('sb_key');
+  let url = lsUrl || SUPABASE_URL;
+  let key = lsKey || SUPABASE_ANON_KEY;
+  return { url: normalisasiUrl(url), key: (key || '').trim() };
+}
+
+function kredensialValid(url, key) {
+  if (!url || !key) return false;
+  if (url.includes('PROJECT_ANDA') || key.includes('ANON_KEY_ANDA')) return false;
+  if (!url.startsWith('https://') || !url.includes('.supabase.co')) return false;
+  if (key.length < 20) return false;
+  return true;
+}
+
+function simpanKredensialDariLayar() {
+  const url = normalisasiUrl(document.getElementById('setupUrl').value);
+  const key = document.getElementById('setupKey').value.trim();
+  if (!kredensialValid(url, key)) {
+    alert('URL atau Anon Key belum valid.\n\nPastikan URL lengkap contoh: https://abcdefgh.supabase.co\nDan Anon Key diawali eyJ...');
+    return;
+  }
+  localStorage.setItem('sb_url', url);
+  localStorage.setItem('sb_key', key);
+  location.reload();
+}
+
 // ===== CEK KONFIGURASI (Lapisan 0) =====
 function cekKonfigurasi() {
   const setup = document.getElementById('setupScreen');
   const auth = document.getElementById('authScreen');
-  if (SUPABASE_URL.includes('PROJECT_ANDA') || SUPABASE_ANON_KEY.includes('ANON_KEY_ANDA')) {
+  const { url, key } = ambilKredensial();
+
+  if (!kredensialValid(url, key)) {
     setup.classList.remove('hidden');
     auth.classList.add('hidden');
     return false;
   }
   if (typeof window.supabase === 'undefined') {
     setup.querySelector('h2').textContent = '⚠️ CDN Supabase Gagal Dimuat';
-    setup.querySelector('p').innerHTML = 'Periksa koneksi internet Anda, lalu refresh halaman. Jika masih gagal, coba buka di browser lain atau matikan ekstensi pemblokir.';
+    setup.querySelector('p').innerHTML = 'Periksa koneksi internet, lalu refresh.';
     setup.classList.remove('hidden');
     auth.classList.add('hidden');
     return false;
   }
   try {
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    supabase = window.supabase.createClient(url, key);
     setup.classList.add('hidden');
     auth.classList.remove('hidden');
     return true;
@@ -688,7 +740,7 @@ function showAuthMsg(msg, tipe) {
   el.className = 'auth-msg show ' + tipe;
 }
 
-// ===== LOGIN =====
+// ===== LOGIN & DAFTAR =====
 async function doLogin() {
   const email = document.getElementById('loginEmail').value.trim();
   const pass = document.getElementById('loginPass').value;
@@ -696,17 +748,15 @@ async function doLogin() {
   const btn = document.getElementById('btnLogin');
   btn.disabled = true; btn.textContent = '⏳ Memproses...';
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
+    const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
     if (error) { showAuthMsg('Gagal masuk: ' + error.message, 'error'); btn.disabled = false; btn.textContent = '🔓 Masuk'; return; }
     showAuthMsg('Berhasil masuk! Memuat aplikasi...', 'success');
-    // onAuthStateChange akan handle tampilan
   } catch (e) {
     showAuthMsg('Error: ' + e.message, 'error');
     btn.disabled = false; btn.textContent = '🔓 Masuk';
   }
 }
 
-// ===== DAFTAR =====
 async function doSignup() {
   const email = document.getElementById('signupEmail').value.trim();
   const pass = document.getElementById('signupPass').value;
@@ -719,11 +769,11 @@ async function doSignup() {
   try {
     const { data, error } = await supabase.auth.signUp({ email, password: pass });
     if (error) { showAuthMsg('Gagal daftar: ' + error.message, 'error'); btn.disabled = false; btn.textContent = '📝 Buat Akun'; return; }
-    // Jika email confirmation dimatikan, session langsung aktif
     if (data.session) {
       showAuthMsg('Berhasil daftar & masuk!', 'success');
     } else {
-      showAuthMsg('Berhasil daftar! Cek email untuk verifikasi, lalu login.', 'success');
+      showAuthMsg('Berhasil daftar! Jika diminta verifikasi, cek email lalu masuk. Atau matikan "Confirm email" di Supabase.', 'success');
+      btn.disabled = false; btn.textContent = '📝 Buat Akun';
     }
   } catch (e) {
     showAuthMsg('Error: ' + e.message, 'error');
@@ -731,11 +781,9 @@ async function doSignup() {
   }
 }
 
-// ===== LOGOUT =====
 async function doLogout() {
   if (!confirm('Keluar dari akun?')) return;
   await supabase.auth.signOut();
-  // onAuthStateChange akan handle tampilan
 }
 
 // ===== STATE =====
@@ -876,11 +924,7 @@ function renderDiskonScroll() {
     const nb = b.batch.jenisDiskon === 'persen' ? b.batch.diskon : b.batch.diskon/b.batch.harga*100;
     return nb - na;
   });
-  else if (sortBy === 'exp') list.sort((a, b) => {
-    const expA = sisaHari(a.batch.exp);
-    const expB = sisaHari(b.batch.exp);
-    return (expA == null ? 9999 : expA) - (expB == null ? 9999 : expB);
-  });
+  else if (sortBy === 'exp') list.sort((a, b) => (sisaHari(a.batch.exp) ?? 9999) - (sisaHari(b.batch.exp) ?? 9999));
   else list.sort((a, b) => a.barang.nama.localeCompare(b.barang.nama));
   const c = document.getElementById('diskonScroll');
   if (list.length === 0) { c.innerHTML = '<p style="color:#888; font-size:13px; padding:10px;">Belum ada barang diskon</p>'; return; }
@@ -1080,8 +1124,11 @@ function hitungKembalian() {
   else { el.textContent = 'Kembalian: ' + rupiah(k); el.className = 'kembalian'; btn.disabled = false; }
 }
 
+// ===== PROSES BAYAR (SUDAH DIPERBAIKI: user_id IKUT DIKIRIM) =====
 async function prosesBayar() {
   if (!supabase) { toast('Supabase belum siap!', 'error'); return; }
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) { toast('Sesi login habis. Silakan login ulang.', 'error'); return; }
   if (keranjang.length === 0) { toast('Keranjang kosong!', 'error'); return; }
   const subtotal = keranjang.reduce((s,k) => s + k.harga*k.qty, 0);
   const jenis = document.getElementById('jenisDiskon').value;
@@ -1102,24 +1149,31 @@ async function prosesBayar() {
     const sesudahTotal = sebelumTotal - k.totalPcs;
     const packBaru = Math.floor(sesudahTotal / isi);
     const sisaBaru = sesudahTotal % isi;
-    const { error: errU } = await supabase.from('batch').update({ stok_pack: packBaru, stok_sisa_pcs: sisaBaru }).eq('id', bt.id);
+
+    const { error: errU } = await supabase.from('batch').update({
+      stok_pack: packBaru, stok_sisa_pcs: sisaBaru
+    }).eq('id', bt.id);
     if (errU) { toast('Gagal update stok: ' + errU.message, 'error'); return; }
-    await supabase.from('kartu_stok').insert({
-      user_id: currentUser.id,
+
+    const { error: errStok } = await supabase.from('kartu_stok').insert({
+      user_id: user.id,
       barang_id: b.id, nama: b.nama, jenis: 'keluar', jumlah: k.totalPcs,
       stok_sebelum: sebelumTotal, stok_sesudah: sesudahTotal,
       pack_sebelum: packSebelum, pack_sesudah: packBaru,
       sisa_sebelum: sisaSebelum, sisa_sesudah: sisaBaru,
       keterangan: `Jual ${k.qty} ${k.satuan} (exp ${bt.exp || '-'})`
     });
+    if (errStok) { toast('Gagal catat aktivitas: ' + errStok.message, 'error'); return; }
   }
+
   const trx = {
-    user_id: currentUser.id,
+    user_id: user.id,
     items: keranjang.map(k => ({ nama: k.nama, satuan: k.satuan, qty: k.qty, harga: k.harga, totalPcs: k.totalPcs, exp: k.exp || '' })),
     subtotal, potongan, total, bayar, kembali
   };
   const { data: trxRes, error: trxErr } = await supabase.from('transaksi').insert(trx).select().single();
   if (trxErr) { toast('Gagal simpan transaksi: ' + trxErr.message, 'error'); return; }
+
   cetakStruk({ ...trx, id: trxRes.id, waktu: trxRes.waktu });
   keranjang = [];
   document.getElementById('inputBayar').value = '';
@@ -1176,7 +1230,7 @@ function updateExpFromSelect() {
   const t = Number(document.getElementById('expTahun').value);
   const max = new Date(t, b+1, 0).getDate();
   const hFix = Math.min(h, max);
-  const iso = `${t}-${('0' + (b+1)).slice(-2)}-${('0' + hFix).slice(-2)}`;
+  const iso = `${t}-${String(b+1).padStart(2,'0')}-${String(hFix).padStart(2,'0')}`;
   document.getElementById('expBarang').value = iso;
   const s = sisaHari(iso);
   document.getElementById('expHint').innerHTML = `📅 ${hFix} ${NAMA_BULAN[b]} ${t} — ${s<0?'lewat '+Math.abs(s)+' hari':(s===0?'hari ini':'sisa '+s+' hari')}`;
@@ -1203,7 +1257,7 @@ function updateBatchExpFromSelect() {
   const t = Number(document.getElementById('batchExpTahun').value);
   const max = new Date(t, b+1, 0).getDate();
   const hFix = Math.min(h, max);
-  const iso = `${t}-${('0' + (b+1)).slice(-2)}-${('0' + hFix).slice(-2)}`;
+  const iso = `${t}-${String(b+1).padStart(2,'0')}-${String(hFix).padStart(2,'0')}`;
   document.getElementById('batchExp').value = iso;
   const s = sisaHari(iso);
   document.getElementById('batchExpHint').innerHTML = `📅 ${hFix} ${NAMA_BULAN[b]} ${t} — ${s<0?'lewat '+Math.abs(s)+' hari':(s===0?'hari ini':'sisa '+s+' hari')}`;
@@ -1252,8 +1306,11 @@ async function tambahBarang() {
   if (!hargaPack || hargaPack <= 0) { toast('Harga jual pack > 0!', 'error'); return; }
   if (isNaN(stokAwalPack) || stokAwalPack < 0) { toast('Stok wajib!', 'error'); return; }
 
-  const { data: b, error: errB } = await supabase.from('barang').insert({ user_id: user.id, nama, kategori, isi_per_pack: isiPerPack }).select().single();
+  const { data: b, error: errB } = await supabase.from('barang').insert({
+    user_id: user.id, nama, kategori, isi_per_pack: isiPerPack
+  }).select().single();
   if (errB) { toast('Gagal simpan barang: ' + errB.message, 'error'); return; }
+
   const totalPcs = stokAwalPack * isiPerPack;
   const { error: errBt } = await supabase.from('batch').insert({
     barang_id: b.id, user_id: user.id,
@@ -1261,6 +1318,7 @@ async function tambahBarang() {
     jenis_diskon: jenisDiskon, diskon, stok_pack: stokAwalPack, stok_sisa_pcs: 0, exp
   });
   if (errBt) { toast('Gagal simpan batch: ' + errBt.message, 'error'); return; }
+
   await supabase.from('kartu_stok').insert({
     user_id: user.id, barang_id: b.id, nama, jenis: 'masuk',
     jumlah: totalPcs, stok_sebelum: 0, stok_sesudah: totalPcs,
@@ -1524,10 +1582,10 @@ function renderKartuStok() {
       <td>${k.nama}</td>
       <td class="${jc}">${jl}</td>
       <td class="${jc}">${jt} pcs</td>
-      <td>${k.packSebelum == null ? '-' : k.packSebelum}</td>
-      <td>${k.packSesudah == null ? '-' : k.packSesudah}</td>
-      <td>${k.sisaSebelum == null ? '-' : k.sisaSebelum}</td>
-      <td>${k.sisaSesudah == null ? '-' : k.sisaSesudah}</td>
+      <td>${k.packSebelum ?? '-'}</td>
+      <td>${k.packSesudah ?? '-'}</td>
+      <td>${k.sisaSebelum ?? '-'}</td>
+      <td>${k.sisaSesudah ?? '-'}</td>
       <td style="font-size:11px; color:#666;">${k.keterangan || '-'}</td>
     </tr>`;
   }).join('');
@@ -1543,46 +1601,54 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 
 // ===== INISIALISASI =====
-const konfigurasiSiap = cekKonfigurasi();
 document.getElementById('tanggalHeader').textContent = new Date().toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
 isiPicker('expHari', 'expBulan', 'expTahun');
 isiPicker('batchExpHari', 'batchExpBulan', 'batchExpTahun');
 setExpCepat(0);
 setBatchExpCepat(30);
 
-if (konfigurasiSiap) {
-  supabase.auth.onAuthStateChange((event, session) => {
-    const setup = document.getElementById('setupScreen');
-    const auth = document.getElementById('authScreen');
-    const mainApp = document.getElementById('mainApp');
-    const conn = document.getElementById('connStatus');
-    const userEmail = document.getElementById('userEmail');
-    const authStatus = document.getElementById('authStatus');
+async function mulaiAplikasi() {
+  if (!cekKonfigurasi()) return;
 
-    if (session) {
-      currentUser = session.user;
-      setup.classList.add('hidden');
-      auth.classList.add('hidden');
-      mainApp.classList.add('show');
-      userEmail.textContent = session.user.email;
-      conn.textContent = '🔌 Terhubung • Login';
-      conn.className = 'status-badge status-ok';
-      muatSemuaData();
-    } else {
-      currentUser = null;
-      setup.classList.add('hidden');
-      auth.classList.remove('hidden');
-      mainApp.classList.remove('show');
-      conn.textContent = '🔌 Terhubung • Belum login';
-      conn.className = 'status-badge status-warn';
-      barang = []; keranjang = []; transaksi = []; kartuStok = [];
-      renderSemua();
-      showAuthMsg('Silakan masuk atau daftar untuk melanjutkan.', 'success');
-    }
+  // Cek sesi awal secara eksplisit (hindari race condition)
+  const { data: { session } } = await supabase.auth.getSession();
+  tanganiSession(session);
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    tanganiSession(session);
   });
-} else {
-  // Setup screen sudah tampil dari cekKonfigurasi()
 }
+
+function tanganiSession(session) {
+  const setup = document.getElementById('setupScreen');
+  const auth = document.getElementById('authScreen');
+  const mainApp = document.getElementById('mainApp');
+  const conn = document.getElementById('connStatus');
+  const userEmail = document.getElementById('userEmail');
+
+  if (session && session.user) {
+    currentUser = session.user;
+    setup.classList.add('hidden');
+    auth.classList.add('hidden');
+    mainApp.classList.add('show');
+    userEmail.textContent = session.user.email;
+    conn.textContent = '🔌 Terhubung • Login';
+    conn.className = 'status-badge status-ok';
+    muatSemuaData();
+  } else {
+    currentUser = null;
+    setup.classList.add('hidden');
+    auth.classList.remove('hidden');
+    mainApp.classList.remove('show');
+    conn.textContent = '🔌 Terhubung • Belum login';
+    conn.className = 'status-badge status-warn';
+    barang = []; keranjang = []; transaksi = []; kartuStok = [];
+    renderSemua();
+    showAuthMsg('Silakan masuk atau daftar untuk melanjutkan.', 'success');
+  }
+}
+
+mulaiAplikasi();
 </script>
 </body>
 </html>
